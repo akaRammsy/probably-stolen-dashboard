@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probably Stolen — Crafting Profitability</title>
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --surface2:#efeeea; --line:#dddbd4;
+  --ink:#1d1c1a; --ink2:#55534d; --ink3:#86837b;
+  --pos:#1f7a6c; --neg:#c2552d; --accent:#2f5fd0; --warn:#9a6b00;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#151617; --surface:#1e2022; --surface2:#27292c; --line:#383b3f;
+    --ink:#ecebe7; --ink2:#b4b2ab; --ink3:#85837d;
+    --pos:#4fb8a6; --neg:#e8875f; --accent:#86a8ff; --warn:#e0b354;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:0 0 20px;max-width:900px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile .k{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.tile .v{font-size:26px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .d{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer}
+.tab .c{color:var(--ink3);margin-left:4px;font-variant-numeric:tabular-nums}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-pressed=true] .c{color:inherit;opacity:.7}
+input[type=search],input[type=number]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+input[type=search]{min-width:220px}
+label.inl{display:inline-flex;align-items:center;gap:6px;color:var(--ink2)}
+label.inl input[type=number]{width:74px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+details.panel>summary{cursor:pointer;padding:12px 16px;font-weight:600}
+details.panel>summary span{font-weight:400;color:var(--ink2)}
+.prices{padding:0 16px 14px}
+.pgroup{margin-top:10px}
+.pgroup h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);margin:0 0 6px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px}
+.pgrid label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pgrid input{width:80px;text-align:right;padding:4px 8px}
+button.plain{font:inherit;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1040px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);white-space:nowrap;position:sticky;top:0;background:var(--surface);user-select:none}
+th.s{cursor:pointer}
+th.s:hover{color:var(--ink)}
+th .ar{display:inline-block;width:10px;color:var(--accent)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cat td{background:var(--surface2);font-weight:650;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+.nm{font-weight:600}
+td:first-child{min-width:220px}
+td.ing{min-width:180px}
+#tbl td:last-child{min-width:200px;text-align:left}
+#tbl th:last-child{text-align:left}
+.note{color:var(--ink3);font-size:12.5px}
+.ing{color:var(--ink2)}
+.muted{color:var(--ink3)}
+.pcell{min-width:140px}
+.pval{display:flex;justify-content:flex-end;gap:6px;font-variant-numeric:tabular-nums;font-weight:600}
+.bar{height:6px;margin-top:5px;background:var(--surface2);border-radius:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.bar i.pos{background:var(--pos);left:0}
+.bar i.neg{background:var(--neg);right:0}
+.badge{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--ink2);margin-left:6px;font-weight:400;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink2);font-size:12.5px;padding:10px 16px;border-top:1px solid var(--line)}
+.sw{display:inline-block;width:14px;height:6px;border-radius:3px;vertical-align:middle;margin-right:5px}
+h2{font-size:19px;margin:30px 0 4px}
+.chem{padding:16px}
+.chem .controls{margin-bottom:14px}
+select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.flow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:10px 0 14px;color:var(--ink2);font-size:13px}
+.flow b{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--ink);font-weight:600}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.step{display:grid;grid-template-columns:34px 150px 1fr;gap:4px 12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;align-items:start}
+.step .no{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:650;font-size:13px}
+.step .mc{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);padding-top:5px}
+.step .tt{font-weight:650}
+.step .tx{color:var(--ink2)}
+.chip{display:inline-block;border:1px solid var(--accent);color:var(--ink);border-radius:999px;padding:1px 9px;font-size:12.5px;margin:4px 6px 0 0;font-variant-numeric:tabular-nums}
+.warn{color:var(--warn);font-size:12.5px;margin-top:3px}
+@media (max-width:700px){.step{grid-template-columns:34px 1fr}.step .mc{grid-column:2;padding-top:0}.step .bd{grid-column:1/-1}}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0 4px}
+.calc div{background:var(--surface2);border-radius:8px;padding:8px 10px}
+.calc .k{font-size:11.5px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.calc .v{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+img.ico{vertical-align:middle;margin-right:6px;object-fit:contain;flex:none}
+td.rc img.ico{float:left;margin:0 10px 4px 0;background:var(--surface2);border-radius:6px;padding:2px}
+.ingp{white-space:nowrap}
+.tab img.ico{margin-right:5px}
+.pgrid label span{display:flex;align-items:center}
+.step .mc{display:flex;align-items:center}
+.crgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px}
+.cr{display:flex;align-items:flex-start;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.cr.on{border-color:var(--pos);background:var(--surface2)}
+.cr select{padding:2px 4px;font-size:12.5px;max-width:100%}
+.badge.crafted{border-color:var(--pos);color:var(--pos)}
+a.lnk{color:var(--accent);font-size:12.5px;text-decoration:none;white-space:nowrap}
+a.lnk:hover{text-decoration:underline}
+a.btn{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:6px 12px;text-decoration:none;font-weight:600}
+.dnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+.dnav a.tab{text-decoration:none}
+.dhead{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.dhead img{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0 4px}
+.facts span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.need>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.need h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+.need ul{list-style:none;margin:0;padding:0}
+.need li{padding:3px 0;display:flex;align-items:center}
+.step .ck{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:12px;color:var(--ink2);font-weight:650}
+.step input[type=checkbox]{width:20px;height:20px;margin:2px 0 0}
+details.sec{margin-top:18px;border-top:1px solid var(--line);padding-top:4px}
+details.sec>summary{font-size:15px;font-weight:650;cursor:pointer;padding:8px 0}
+a.tab{text-decoration:none;display:inline-flex;align-items:center}
+.step.done{opacity:.5}
+.step.done .tt{text-decoration:line-through}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:8px;color:var(--ink2)}
+.prog .bar{flex:1;max-width:300px;margin:0}
+.jump{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-8px 0 16px}
+.jump a.lnk{font-size:14px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px}
+table.mt{min-width:0}
+table.mt td:first-child{min-width:0}
+.stp{display:inline-flex;align-items:center;gap:8px}
+.stp b{min-width:14px;text-align:center}
+.stp button{padding:2px 10px;font-size:16px;line-height:1.2}
+button:disabled{opacity:.35;cursor:default}
+h3.sh{font-size:15px;margin:20px 0 8px}
+.best{border-left:3px solid var(--pos);background:var(--surface2);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:8px}
+table.qt{min-width:640px}
+table.qt th{position:static}
+table.qt td:first-child{min-width:190px}
+table.qt .chip{white-space:normal;border-radius:8px}
+.refgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-top:16px}
+.ref{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.ref h3{margin:0 0 8px;font-size:14px}
+.ref table{min-width:0;font-size:13px}
+.ref th{position:static;background:none}
+.ref td,.ref th{padding:5px 8px}
+.ref ul{margin:0;padding-left:18px;color:var(--ink2)}
+.ref li{margin-bottom:4px}
+.foot{color:var(--ink2);font-size:12.5px;margin-top:18px;max-width:1000px}
+.foot a{color:var(--accent)}
+.foot li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div id="detail" hidden></div>
+ <div id="dash">
+  <h1>Probably Stolen — crafting profitability</h1>
+  <p class="sub">Every known crafting recipe by machine, with profit per batch worked out from base item values:
+  <b>profit = yield × sell price − ingredient cost</b>. Base values are the game's fixed “original prices”; what a customer actually pays moves with haggling, purity and market modifiers, so use the two multipliers and the price editor to match your save.</p>
+
+  <div class="jump"><span class="muted">Jump to:</span> <a class="lnk" href="#tbl">Recipes</a> <a class="lnk" href="#machines">Machines &amp; modules</a> <a class="lnk" href="#water">Water purification</a> <a class="lnk" href="#chemistry">Chemistry lab &amp; guides</a></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="controls">
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search recipe or ingredient…" aria-label="Search">
+    <label class="inl">Sell price <input type="number" id="sellMod" value="100" min="0" step="5">%</label>
+    <label class="inl">Ingredient cost <input type="number" id="buyMod" value="100" min="0" step="5">%</label>
+    <label class="inl"><input type="checkbox" id="hideUnpriced"> Hide recipes without price data</label>
+  </div>
+
+  <details class="panel">
+    <summary>Ingredients I craft myself <span id="craftCount"></span> <span>— tick one and every recipe using it is costed at what it takes to make, not the shop price</span></summary>
+    <div class="prices">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="plain" id="craftAll">Craft everything (full vertical integration)</button><button class="plain" id="craftNone">Buy everything</button></div>
+      <div class="crgrid" id="craft"></div>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>Ingredient &amp; material prices <span>— edit to match what you actually pay (credits each)</span></summary>
+    <div class="prices" id="prices"></div>
+  </details>
+
+  <div class="panel">
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead><tr id="head"></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--pos)"></span>Profit per batch</span>
+      <span><span class="sw" style="background:var(--neg)"></span>Loss per batch</span>
+      <span>Bars are scaled to the largest value in view.</span>
+      <span>— means the sources give no price, so profit can't be computed.</span>
+    </div>
+  </div>
+
+  <h2 id="machines">Machines &amp; modules</h2>
+  <p class="sub">Fit modules to any machine that has a module bay and see what they do to its speed, power use and output quality. The 3D Printer, Furnace and Water Purifier loadouts feed straight into the recipe table and the water section. The Blender, Heating Plate and Chem Finisher only take Chemical Equipment Modules, which are set in the Chemistry lab.</p>
+  <div class="panel chem">
+    <div class="tabs" id="machTabs" style="margin-bottom:14px"></div>
+    <div id="machBody"></div>
+  </div>
+
+  <h2 id="water">Water purification</h2>
+  <p class="sub">How long the Water Purifier takes for each container size, what the water is worth before and after, and how modules change the speed and the purity cap.</p>
+  <div class="panel chem" id="waterBody"></div>
+
+  <h2 id="chemistry">Chemistry lab</h2>
+  <p class="sub">Set your lab once: it drives the Chem Finisher rows in the table above and every guide. Each guide is one page with what you need, the exact ratios, a dose calculator and tickable steps from raw ingredient to finished product.</p>
+  <div class="panel chem">
+    <div class="controls" id="labCtl"></div>
+    <div class="muted" style="margin-bottom:6px">Step-by-step guides</div>
+    <div class="tabs" id="chTabs"></div>
+    <details class="sec"><summary>Chemistry reference: grades, machines, temperatures, cleaning</summary><div class="refgrid" id="chRef"></div></details>
+  </div>
+
+  <div class="foot">
+    <b>How to read this</b>
+    <ul>
+      <li><b>Cost</b> counts consumed ingredients only. Chips, modules and machines are one-time purchases and appear under <b>Setup</b>, with how many batches it takes to pay them back.</li>
+      <li><b>Crafted ingredients</b> are costed at their own inputs divided by yield, and chain (an ingot made from scrap you smelted from junk). This ignores the time the extra step takes and the fact that you could have sold the ingredient instead; module and machine costs for that step are not added.</li>
+      <li><b>Nights</b> is base production time, adjusted for the modules you fit to the 3D Printer in Machines &amp; modules (a bold number means it changed); <b>Profit / night</b> divides batch profit by it. Crops and on-demand jobs have no fixed duration.</li>
+      <li>Water and power are treated as free (self-produced). Hydroponic rows assume one base harvest per seed; traits, plant health and modules change the yield.</li>
+      <li>Chem Finisher rows are priced per raw item bought (one cap, bean, pack or pill) using the lab settings in the chemistry section. Yields per cap and per bean are estimates back-calculated from a player guide's profit figures, and shared reagents from a Common pack (alcohol, acid, base, Lipobond) are not charged per batch.</li>
+      <li>Bloomberry wine is priced at the 100-credit base; drinkable unaged wine ranges 85–175 by grade and gains about 3 base credits per day aged.</li>
+      <li>Sources disagree on a few values (e.g. Kotton Fiber is listed as 46 in one database and 28 in another; 46 is used here). Figures come from fan wikis reading game build 1.0.0.2–1.0.0.5 — check the in-game item card before investing.</li>
+    </ul>
+    Item icons are the game's own art (© Questing Goose Studio / tinyBuild), loaded live from the gamewikistation.com fan wiki; they need an internet connection and disappear if that site moves them.<br>
+    Sources:
+    <a href="https://probablystolendb.wiki/reference/recipes-and-items/">probablystolendb.wiki recipe tables</a> ·
+    <a href="https://probably-stolen.app/crafting-recipes/">probably-stolen.app crafting recipes</a> ·
+    <a href="https://gamewikistation.com/games/probably-stolen/items/">gamewikistation.com item database</a> ·
+    <a href="https://probablystolenguides.com/wiki/items/materials/">probablystolenguides.com materials</a> ·
+    <a href="https://cluefile.com/probably-stolen/chemistry/">cluefile.com chemistry guide</a> ·
+    <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3830313918">Steam: The Complete Chemist Guide (lpinch)</a> ·
+    <a href="https://wikily.gg/probably-stolen/chemistry">wikily.gg chemistry</a> ·
+    <a href="https://powerupgaming.co.uk/2026/11/03/probably-stolen-chemistry-guide-recipes-max-purity/">Power Up Gaming max purity guide</a>
+  </div>
+ </div>
+</div>
+
+<script>
+// ---------- prices (base "original price", credits each) ----------
+const PRICE_DEFAULTS = {
+  filament:   ["3D Printing Filament", 12, "Materials"],
+  scrap:      ["Scrap Metal", 10, "Materials"],
+  ore:        ["Metal Ore", 15, "Materials"],
+  ingot:      ["Metal Ingot", 50, "Materials"],
+  junk:       ["Junk", 3, "Materials"],
+  elec:       ["Electronic Parts (Common)", 33, "Materials"],
+  blankcard:  ["Disposable Keycard (Blank)", 15, "Materials"],
+  corrupted:  ["Corrupted Module", 45, "Materials"],
+  ruined:     ["Ruined Module", 30, "Materials"],
+  watersmall: ["Bottle of Water (Small)", 4, "Materials"],
+  s_nutri:    ["Nutrifruit Seed", 40, "Seeds"],
+  s_kotton:   ["Kotton Seed", 20, "Seeds"],
+  s_dream:    ["Dream Cap Spores", 24, "Seeds"],
+  s_coffee:   ["Coffee Beans", 28, "Seeds"],
+  s_filler:   ["Fillerweed Seed", 9, "Seeds"],
+  s_reed:     ["Hydroreed Seed", 20, "Seeds"],
+  s_bloom:    ["Bloomberry Seed", 40, "Seeds"],
+  bloomberry: ["BloomBerry", 14, "Brewing"],
+  winebottle: ["Wine Bottle", 12, "Brewing"],
+  yeast:      ["Yeast", 10, "Brewing"],
+  superyeast: ["Super Yeast", 20, "Brewing"],
+  synthyeast: ["Synthetic Yeast", 8, "Brewing"],
+  water:      ["Water (per recipe use)", 0, "Utilities"],
+  dreamcap:   ["Dream Cap", 23, "Chemistry"],
+  nightcap:   ["Nightmare Cap", 26, "Chemistry"],
+  coffeebean: ["Coffee Beans", 28, "Chemistry"],
+  restricted: ["Chemical Supplies (Restricted)", 100, "Chemistry"],
+  zyanide:    ["Zyanide Pill (bought)", 33, "Chemistry"],
+  bcpill:     ["Birth Control Pill (bought)", 15, "Chemistry"],
+};
+const PRICES = {};
+function loadPrices(){
+  let saved = {};
+  try{ saved = JSON.parse(localStorage.getItem("ps-prices")||"{}"); }catch(e){}
+  for(const k in PRICE_DEFAULTS) PRICES[k] = (typeof saved[k]==="number") ? saved[k] : PRICE_DEFAULTS[k][1];
+  PRICES.coffeebean = PRICES.s_coffee; // same item: one price, edited once
+}
+function savePrices(){ try{ localStorage.setItem("ps-prices", JSON.stringify(PRICES)); }catch(e){} }
+
+// ---------- recipes ----------
+// i: [[priceId, qty]], x: unpriced inputs (text), y: yield, s: sell each (null = unknown),
+// t: base nights, setup: [[label, credits|null]], note
+const CHIP = (label, c) => [label, c];
+const MPM = ["Metal Printer Module", 300], CNC = ["CNC Module", 400];
+const R = [
+ // 3D Printer
+ {c:"3D Printer", n:"Liberator pistol", i:[["filament",2]], y:1, s:40, t:3, setup:[CHIP(".22 Pistol chip",250)]},
+ {c:"3D Printer", n:"Liberator pistol (double chip)", i:[["filament",3]], y:2, s:40, t:3, setup:[CHIP("x2 .22 Pistol chip",400)]},
+ {c:"3D Printer", n:"Improved Internal Springs", i:[["scrap",2]], y:4, s:20, t:1, setup:[CHIP("Springs chip",150)]},
+ {c:"3D Printer", n:"Makeshift Red Dot Sight", i:[["filament",1],["elec",1]], y:4, s:25, t:1, setup:[CHIP("Makeshift RDS chip",200)]},
+ {c:"3D Printer", n:"Toy Laser Pointer", i:[["filament",1],["elec",1]], y:4, s:18, t:1, setup:[CHIP("Toy Laser Pointer chip",200)]},
+ {c:"3D Printer", n:"Small Plastic Bottle", i:[["filament",1]], y:6, s:4, t:1, setup:[CHIP("Small Plastic Bottle chip",100)]},
+ {c:"3D Printer", n:"Red Dot Sight", i:[["scrap",3],["elec",1]], y:2, s:60, t:1, setup:[CHIP("RDS chip",300)]},
+ {c:"3D Printer", n:"Laser Sight", i:[["scrap",2],["elec",1]], y:2, s:50, t:1, setup:[CHIP("Laser Sight chip",300)]},
+ {c:"3D Printer", n:"Suppressor", i:[["scrap",5]], y:2, s:55, t:1, setup:[CHIP("Silencer chip",300)]},
+ {c:"3D Printer", n:".22 Magazine", i:[["filament",1]], y:2, s:15, t:1, setup:[CHIP(".22 Magazine chip",250)]},
+ {c:"3D Printer", n:"High Capacity .22 Magazine", i:[["filament",2]], y:2, s:25, t:2, setup:[CHIP("High Cap. .22 chip",300)]},
+ {c:"3D Printer", n:"Extended .22 Magazine", i:[["filament",3]], y:2, s:35, t:2, setup:[CHIP("Ext. .22 chip",350)]},
+ {c:"3D Printer", n:"10mm Magazine", i:[["scrap",3]], y:2, s:30, t:2, setup:[CHIP("10mm Magazine chip",300),MPM]},
+ {c:"3D Printer", n:"High Capacity 10mm Magazine", i:[["scrap",2]], y:1, s:40, t:2, setup:[CHIP("High Cap. 10mm chip",350),MPM]},
+ {c:"3D Printer", n:"Extended 10mm Magazine", i:[["scrap",3]], y:1, s:50, t:3, setup:[CHIP("Ext. 10mm chip",400),MPM]},
+ {c:"3D Printer", n:"Box Cutter", i:[["scrap",2],["filament",1]], y:3, s:28, t:2, setup:[CHIP("Box Cutter chip",150)]},
+ {c:"3D Printer", n:"Kitchen Knife", i:[["scrap",3],["filament",1]], y:4, s:45, t:3, setup:[CHIP("Kitchen Knife chip",200)]},
+ {c:"3D Printer", n:"Hatchet", i:[["scrap",4],["filament",1]], y:4, s:55, t:4, setup:[CHIP("Hatchet chip",250)]},
+ {c:"3D Printer", n:"Meat Cleaver", i:[["scrap",5],["filament",2]], y:4, s:65, t:4, setup:[CHIP("Meat Cleaver chip",300)]},
+ {c:"3D Printer", n:"Combat Knife", i:[["ingot",2]], y:5, s:75, t:5, setup:[CHIP("Combat Knife chip",380),MPM]},
+ {c:"3D Printer", n:"Combat Machete", i:[["ingot",3]], y:3, s:185, t:5, setup:[CHIP("Combat Machete chip",480),MPM]},
+ {c:"3D Printer", n:"Gun Parts", i:[["ingot",1]], y:3, s:25, t:2, setup:[CHIP("Gun Part chip",null),MPM,CNC], note:"Needs a Fair-purity ingot; yield varies with ingot purity."},
+ {c:"3D Printer", n:"Nestfire Compact Frame", i:[["ingot",1]], y:1, s:null, t:3, setup:[CHIP("Frame chip",null),MPM,CNC], note:"Frame has no listed value; the finished Nestfire Compact is 120."},
+ {c:"3D Printer", n:"Ironcraft 10 Frame", i:[["ingot",1],["scrap",1]], y:1, s:null, t:3, setup:[CHIP("Heavy frame chip",null),MPM,CNC], note:"Frame has no listed value; the finished Ironcraft 10 is 160."},
+ // Furnace
+ {c:"Furnace", n:"Metal Ingot — 2 scrap", i:[["scrap",2]], y:1, s:42.5, pur:0, t:1, note:"Low purity sells 15% under the ingot base value."},
+ {c:"Furnace", n:"Metal Ingot — scrap + ore", i:[["scrap",1],["ore",1]], y:1, s:50, pur:1, t:1},
+ {c:"Furnace", n:"Metal Ingot — 2 ore", i:[["ore",2]], y:1, s:62.5, pur:2, t:1, note:"High purity sells 25% over the ingot base value."},
+ {c:"Furnace", n:"Metal Ingot ×2 — Blast, 3 ore", i:[["ore",3]], y:2, s:50, pur:1, t:1, setup:[["Furnace Module (Blast)",150]], note:"Both ingots drop one purity grade (High → Fair). Scrap mixes come out lower."},
+ {c:"Furnace", n:"Scrap Metal — from junk", i:[["junk",6]], y:4, s:"scrap", t:1, setup:[["Furnace Module (Junk Processing)",120]], note:"Runs only on nights the Furnace made no ingot."},
+ // Hydroponics
+ {c:"Hydroponics", n:"Kotton Fiber", i:[["s_kotton",1],["water",1]], y:9, s:46, note:"Another source lists Kotton Fiber at 28 each."},
+ {c:"Hydroponics", n:"Coffee Beans", i:[["s_coffee",1],["water",1]], y:8, s:"s_coffee"},
+ {c:"Hydroponics", n:"Dream Cap", i:[["s_dream",1],["water",1]], y:8, s:"dreamcap"},
+ {c:"Hydroponics", n:"Bloomberry", i:[["s_bloom",1],["water",1]], y:8, s:"bloomberry"},
+ {c:"Hydroponics", n:"Fillerweed", i:[["s_filler",1],["water",1]], y:4, s:11},
+ {c:"Hydroponics", n:"Nutrifruit", i:[["s_nutri",1],["water",1]], y:5, s:12},
+ {c:"Hydroponics", n:"Hydroreed Filter", i:[["s_reed",1],["water",1]], y:1, s:20, setup:[["Hydroreed Filter Hydroponic Module",105]], note:"One filter per module at each harvest."},
+ {c:"Hydroponics", n:"Hydroreed", i:[["s_reed",1],["water",1]], y:0, s:null, note:"No harvest — it cleans the tank water."},
+ // Chem Finisher
+ {c:"Chem Finisher", n:"Phanta Pill — per Restricted pack", chem:"phanta", i:[["restricted",1]], x:"acid, base, purification tablet", note:"0.5 ml Phanta per pill. Needs a Heating Plate Chem Module (120–129 °C)."},
+ {c:"Chem Finisher", n:"Dream Dust — per Dream Cap", chem:"dream", i:[["dreamcap",1]], x:"alcohol, acid or base", note:"2 ml Dream Cap Extract per vial."},
+ {c:"Chem Finisher", n:"Nightmare Dust — per Nightmare Cap", chem:"night", i:[["nightcap",1]], x:"alcohol, acid or base", note:"4 ml Nightmare Extract per vial."},
+ {c:"Chem Finisher", n:"Nomore Injector — per Dream Cap", chem:"nomore", i:[["dreamcap",1]], x:"alcohol, Reducing Agent, Lipobond, acid or base", note:"4 ml Nomore per injector. Needs Li Bei Wen's formula; Reducing Agent comes from Restricted packs (not charged here)."},
+ {c:"Chem Finisher", n:"Caffeine Pill — per Coffee Bean", chem:"caffeine", i:[["coffeebean",1]], x:"Lipobond, alcohol, acid or base", note:"5 ml caffeine per pill."},
+ {c:"Chem Finisher", n:"Zyanide Pill — refined from a bought pill", chem:"zyanide", i:[["zyanide",1]], x:"water, purification tablet", note:"0.6 ml per pill; a bought pill currently holds 1 ml (known bug)."},
+ {c:"Chem Finisher", n:"Birth Control Pill — refined from a bought pill", chem:"bc", i:[["bcpill",1]], x:"water, purification tablet", note:"0.1 ml per pill; can't be synthesised, only cleaned up."},
+ // Desequencer
+ {c:"Desequencer", n:"Disposable Keycard (Command)", i:[["blankcard",1]], y:1, s:125, setup:[["Command chip (kept)",350]]},
+ {c:"Desequencer", n:"Disposable Keycard (Security)", i:[["blankcard",1]], y:1, s:100, setup:[["Security chip (kept)",300]]},
+ {c:"Desequencer", n:"Disposable Keycard (Engineering)", i:[["blankcard",1]], y:1, s:75, setup:[["Engineering chip (kept)",250]]},
+ {c:"Desequencer", n:"Disposable Keycard (Medical)", i:[["blankcard",1]], y:1, s:75, setup:[["Medical chip (kept)",250]]},
+ {c:"Desequencer", n:"Disposable Keycard (Service)", i:[["blankcard",1]], y:1, s:40, setup:[["Service chip (kept)",200]]},
+ {c:"Desequencer", n:"Disposable Keycard (Supply)", i:[["blankcard",1]], y:1, s:40, setup:[["Supply chip (kept)",null]]},
+ // Brewing
+ {c:"Brewing", n:"Bloomberry wine — no yeast", i:[["bloomberry",1],["winebottle",1],["water",1]], y:1, s:100, t:4, note:"85–175 by grade, unaged."},
+ {c:"Brewing", n:"Bloomberry wine — Yeast", i:[["bloomberry",1],["winebottle",1],["yeast",1],["water",1]], y:1, s:100, t:2, note:"85–175 by grade, unaged."},
+ {c:"Brewing", n:"Bloomberry wine — Super Yeast", i:[["bloomberry",1],["winebottle",1],["superyeast",1],["water",1]], y:1, s:100, t:1, note:"85–175 by grade, unaged."},
+ {c:"Brewing", n:"GloomBerry wine", i:[["synthyeast",1],["winebottle",1],["water",1]], y:1, s:44, t:2, note:"Mid-level contraband; does not age."},
+ // Bottle Printer
+ {c:"Bottle Printer", n:"Bottle of Water (Small)", i:[], x:"Power only (4 kJ)", free:true, y:1, s:4, note:"Empty bottle; power not priced."},
+ {c:"Bottle Printer", n:"Bottle of Water (Standard)", i:[], x:"Power only (6 kJ)", free:true, y:1, s:5, setup:[["3 Electronic Parts fitted",99]]},
+ {c:"Bottle Printer", n:"Bottle of Water (Large)", i:[], x:"Power only (11 kJ)", free:true, y:1, s:9, setup:[["9 Electronic Parts fitted",297]]},
+ // By hand
+ {c:"By hand", n:"Ruined module parts", i:[["ruined",1]], x:"Screwdriver (kept)", y:1, s:48, note:"Parts worth about 48 credits in total."},
+ {c:"By hand", n:"Makeshift Suppressor", i:[["scrap",1],["watersmall",1]], y:1, s:15},
+ {c:"By hand", n:"Restored module", i:[["corrupted",1],["elec",1]], y:1, s:70, note:"Performance 33%, Efficiency 22%, Quality 45%."},
+ {c:"By hand", n:"Chemical Supplies (Common), unpacked", i:[], x:"1 crate (50 cr)", y:4, s:null, note:"Gives alcohol, Lipobond Agent, Acidic and Basic Solution — reagents, not trade goods."},
+ {c:"By hand", n:"Chemical Supplies (Restricted), unpacked", i:[], x:"1 crate (100 cr)", y:2, s:null, note:"Gives N-Methylol Base and Reducing Agent — reagents, not trade goods."},
+ // Lab & DNA
+ {c:"Lab & DNA", n:"DNA Data Disk", i:[], x:"1 seed + 1 blank DNA Data Disk", y:1, s:140, note:"Seed is destroyed unless a Stabilizer module is fitted; blank disk price not listed."},
+ {c:"Lab & DNA", n:"Seed with a stronger trait", i:[], x:"1 seed + 1 written DNA Data Disk", y:1, s:null, note:"Adds one trait rank; can fail."},
+ {c:"Lab & DNA", n:"Blended liquid (mush)", i:[], x:"Any blendable crop", y:1, s:null, note:"Blender. Intermediate step; loses 35% without Chemical Equipment Modules."},
+ {c:"Lab & DNA", n:"Heated liquid (extract)", i:[], x:"Filled liquid container + alcohol", y:1, s:null, note:"Heating Plate. Intermediate step."},
+ {c:"Lab & DNA", n:"Distillate (dry product)", i:[], x:"Container with a liquid mix", y:1, s:null, t:1, note:"Evaporator. Up to 300 ml per night."},
+ // Food & drink
+ {c:"Food & drink", n:"Cheese Noodles", i:[], x:"Processed Cheese (20) + Instant Ramen (20)", y:1, s:null, note:"Food Processor; output value not listed."},
+ {c:"Food & drink", n:"Canned Coffee", i:[], x:"Coffee Beans", y:1, s:null, note:"Liquid Bottler; output value not listed."},
+ {c:"Food & drink", n:"Nutrifruit Juice", i:[], x:"Nutrifruit", y:1, s:null, note:"Liquid Bottler; output value not listed."},
+ {c:"Food & drink", n:"Supply crate ID card", i:[], x:"Decoder Chip + blank card + energy", y:1, s:null, note:"Decrypter; opens supply crates rather than selling."},
+];
+const CATS = [...new Set(R.map(r=>r.c))];
+
+// ---------- state ----------
+const st = {cat:"All", q:"", sort:"profit", dir:-1, sellMod:1, buyMod:1, hide:false};
+const $ = id => document.getElementById(id);
+const fmt = v => v==null ? "—" : (Math.abs(v)>=100||Number.isInteger(v) ? Math.round(v).toLocaleString("en-US") : v.toFixed(1));
+const sgn = v => v==null ? "—" : (v>0?"+":v<0?"−":"") + fmt(Math.abs(v));
+
+// ---------- ingredients you craft yourself ----------
+// each option: how one batch is made and how many units it gives
+const CRAFT = {
+  ingot:[{l:"Furnace: scrap + ore",i:[["scrap",1],["ore",1]],y:1},{l:"Furnace: 2 scrap",i:[["scrap",2]],y:1},{l:"Furnace: 2 ore",i:[["ore",2]],y:1},{l:"Furnace (Blast): 3 ore → 2",i:[["ore",3]],y:2}],
+  scrap:[{l:"Furnace (Junk Processing): 6 junk → 4",i:[["junk",6]],y:4}],
+  watersmall:[{l:"Bottle Printer (power only)",i:[],y:1}],
+  bloomberry:[{l:"Hydroponics: 1 seed → 8",i:[["s_bloom",1]],y:8}],
+  dreamcap:[{l:"Hydroponics: 1 spores → 8",i:[["s_dream",1]],y:8}],
+  nightcap:[{l:"Hydroponics + Nightmare module: 1 spores → 8",i:[["s_dream",1]],y:8}],
+  coffeebean:[{l:"Hydroponics: 1 bean → 8",i:[["s_coffee",1]],y:8}],
+};
+const craft = {};
+try{ Object.assign(craft, JSON.parse(localStorage.getItem("ps-craft")||"{}")); }catch(e){}
+function unitCost(k, depth=0){
+  const c = craft[k];
+  if(c && c.on && CRAFT[k] && depth<5){
+    const o = CRAFT[k][c.opt||0] || CRAFT[k][0];
+    return o.i.reduce((a,[id,q])=>a+unitCost(id,depth+1)*q,0)/o.y;
+  }
+  return PRICES[k];
+}
+const isCrafted = k => !!(craft[k] && craft[k].on && CRAFT[k]);
+function renderCraft(){
+  const n=Object.keys(CRAFT).filter(isCrafted).length;
+  $("craftCount").innerHTML = `<b class="badge${n?" crafted":""}" style="margin-left:0">${n} of ${Object.keys(CRAFT).length} crafted</b>`;
+  $("craft").innerHTML = Object.keys(CRAFT).map(k=>{
+    const on=isCrafted(k), opts=CRAFT[k], sel=(craft[k]&&craft[k].opt)||0;
+    return `<label class="cr${on?" on":""}"><input type="checkbox" data-craft="${k}" ${on?"checked":""}>${ico(PICON[k],20)}<span><b>${PRICE_DEFAULTS[k][0].replace(" (bought)","")}</b><br>
+      <span class="note">${opts.length>1?`<select data-craftopt="${k}">${opts.map((o,i)=>`<option value="${i}" ${i==sel?"selected":""}>${o.l}</option>`).join("")}</select>`:opts[0].l}<br>
+      buy ${fmt(PRICES[k]*st.buyMod)} cr · craft ${fmt(Math.round((()=>{const s=craft[k];craft[k]={on:true,opt:sel};const v=unitCost(k)*st.buyMod;craft[k]=s;return v})()*100)/100)} cr each</span></span></label>`;
+  }).join("");
+}
+
+function calc(r){
+  let sellBase = typeof r.s==="string" ? PRICES[r.s] : r.s;
+  const o = {r};
+  o.y = r.y;
+  o.t = r.t;
+  if(r.chem){ const P=PROD[r.chem]; o.y=P.units(); sellBase=chemSell(P); o.grade=chemGrade(P).n; }
+  if(r.c==="3D Printer"){ const a=printerFor(r); o.t=a.nights; o.y+=a.extra; }
+  if(r.pur!=null){ const i=Math.min(2,r.pur+furnaceSteps()); sellBase=[.85,1,1.25][i]*PRICES.ingot; o.grade=["Low purity","Fair purity","High purity"][i]; }
+  const costKnown = r.i.length>0 || r.free;
+  o.cost = costKnown ? r.i.reduce((a,[k,q])=>a+unitCost(k)*q,0)*st.buyMod : null;
+  o.sell = sellBase==null ? null : sellBase*st.sellMod;
+  o.rev = o.sell==null ? null : o.sell*o.y;
+  o.profit = (o.rev==null||o.cost==null) ? null : o.rev-o.cost;
+  o.roi = (o.profit==null||!(o.cost>0)) ? null : o.profit/o.cost*100;
+  o.night = (o.profit==null||!o.t) ? null : o.profit/o.t;
+  const su = r.setup||[];
+  o.setupKnown = su.every(x=>x[1]!=null);
+  o.setup = su.reduce((a,x)=>a+(x[1]||0),0);
+  o.be = (o.profit>0 && su.length && o.setupKnown) ? Math.ceil(o.setup/o.profit) : null;
+  return o;
+}
+// ---------- icons (game art, loaded from the gamewikistation.com fan wiki) ----------
+const ICON_BASE = "https://gamewikistation.com/games/probably-stolen/";
+const iconUrl = id => ICON_BASE + (/^[0-9a-f]{20}$/.test(id) ? "art/release/26284217/" : "items/") + id + ".png";
+const ico = (id,size=18) => id ? `<img class="ico" src="${iconUrl(id)}" width="${size}" height="${size}" alt="" loading="lazy">` : "";
+document.addEventListener("error", e=>{ if(e.target.tagName==="IMG") e.target.style.display="none"; }, true);
+const PICON = {filament:"printer_plastic",scrap:"scrap_metal",ore:"common_ore",ingot:"metal_ingot",junk:"junk",elec:"common_electronic",
+  blankcard:"blank_keycard",corrupted:"system_module_corrupt",ruined:"system_module_ruined",watersmall:"small_bottled_water",
+  s_nutri:"nutrifruit_seed",s_kotton:"kotton_seed",s_dream:"dream_cap_seed",s_coffee:"coffee_bean",s_filler:"fillerweed_seed",
+  s_reed:"hydroreed_seed",s_bloom:"bloomberry_seed",bloomberry:"wine_berry",winebottle:"wine_bottle",yeast:"wine_yeast",
+  superyeast:"wine_superyeast",synthyeast:"wine_yeast_red",dreamcap:"dream_cap",nightcap:"nightmare_cap",coffeebean:"coffee_bean",
+  restricted:"restricted_chemical",zyanide:"zyanide_pill",bcpill:"birth_control_pill"};
+const RICON = [["Liberator","printed_gun"],["Improved Internal Springs","b940dbfde5cc580ea4b9"],["Makeshift Red Dot","4e25f2f1d9f3e2b0f03a"],
+  ["Toy Laser","2b86a2fe1d36311eb077"],["Red Dot Sight","fd5d5ca2b0946d6e0323"],["Laser Sight","052b73db52029f9a3934"],
+  ["Suppressor","9123e58b9dc45365ad43"],[".22 Magazine","746bf44ba7b53a2f0df1"],["High Capacity .22","7301137dfc6de4396230"],
+  ["Extended .22","3cb57a983338bf7c2731"],["10mm Magazine","a90b25d22c1a5c431e52"],["High Capacity 10mm","b3e85d0ee26230914cc9"],
+  ["Extended 10mm","35b5cdb85b17403ade88"],["Box Cutter","box_cutter"],["Kitchen Knife","kitchen_knife"],["Hatchet","hatchet"],
+  ["Meat Cleaver","kitchen_cleaver"],["Combat Knife","combat_knife"],["Combat Machete","26585d4411ab39e1580e"],["Gun Parts","gun_part"],
+  ["Nestfire","56470546c3a033b0ade8"],["Ironcraft","f0089e69aa4dd3c5a1b3"],["Metal Ingot","metal_ingot"],["Scrap Metal","scrap_metal"],
+  ["Kotton Fiber","kotton_fiber"],["Coffee Beans","coffee_bean"],["Dream Cap","dream_cap"],["Bloomberry wine","84cd71dd7c88af57fa80"],
+  ["Bloomberry","wine_berry"],["Fillerweed","fillerweed"],["Nutrifruit Juice",""],["Nutrifruit","nutrifruit"],["Hydroreed Filter","b2ed632dcdf5cad5d0a7"],
+  ["Phanta","fanta_pill"],["Dream Dust","dream_dust"],["Nightmare Dust","nightmare_dust"],["Nomore","pink_alt_injector"],
+  ["Caffeine","caffeine_pill"],["Zyanide","zyanide_pill"],["Birth Control","birth_control_pill"],
+  ["Disposable Keycard (Command)","cmd_keycard"],["Disposable Keycard (Security)","sec_keycard"],["Disposable Keycard (Engineering)","eng_keycard"],
+  ["Disposable Keycard (Medical)","med_keycard"],["Disposable Keycard (Service)","ser_keycard"],["GloomBerry","wine_gloomberry"],
+  ["Bottle of Water (Small)","small_bottled_water"],["Bottle of Water (Standard)","bottled_water"],["Bottle of Water (Large)","large_bottled_water"],
+  ["Makeshift Suppressor","88000f29a35eb94d2df1"],["Ruined module","system_module_ruined"],["Chemical Supplies (Common)","common_chemical"],
+  ["Chemical Supplies (Restricted)","restricted_chemical"],["DNA Data Disk","ba5849c88a90de9528bc"]];
+const recipeIcon = n => (RICON.find(x=>n.startsWith(x[0]))||[])[1];
+const CICON = {"3D Printer":"7413c241b8eb5c2d12b7","Furnace":"furnace","Hydroponics":"740aa0a304edce914731","Chem Finisher":"4a026651286432ab2c56",
+  "Desequencer":"desequencer","Brewing":"wine_bottle","Bottle Printer":"bottle_printer","Lab & DNA":"d1d34a7c5040fcc76996"};
+const MICON = {"Blender":"1f519ea8c95ad4a30e5f","Heating Plate":"f3e83617738f2a747ff2","Evaporator":"4ed89395c8d5db8bfbfd","Chem Finisher":"4a026651286432ab2c56",
+  "Filter pitcher":"water_filter"};
+const FLOWICON = {"Dream Cap":"dream_cap","Dream Dust":"dream_dust","Nightmare Cap":"nightmare_cap","Nightmare Dust":"nightmare_dust","Coffee Beans":"coffee_bean",
+  "Caffeine Pill":"caffeine_pill","Chemical Supplies (Restricted)":"restricted_chemical","N-Methylol Base + Reducing Agent":"med_bottle_violet","Phanta Pill":"fanta_pill",
+  "Nomore Injector":"pink_alt_injector","bought Zyanide Pill":"zyanide_pill","Zyanide Pill":"zyanide_pill","bought Birth Control Pill":"birth_control_pill","Birth Control Pill":"birth_control_pill"};
+function ingHtml(r){
+  const parts = r.i.filter(([k])=>k!=="water").map(([k,q])=>`<span class="ingp">${ico(PICON[k])}${q} × ${PRICE_DEFAULTS[k][0].replace(" (as seed)","").replace(" (bought)","")}${isCrafted(k)?'<span class="badge crafted">crafted</span>':""}</span>`);
+  if(r.i.some(([k])=>k==="water")) parts.push("water");
+  if(r.x) parts.push(r.x);
+  return parts.join(" + ");
+}
+function ingText(r){
+  const parts = r.i.filter(([k])=>k!=="water").map(([k,q])=>q+" × "+PRICE_DEFAULTS[k][0].replace(" (as seed)",""));
+  if(r.i.some(([k])=>k==="water")) parts.push("water");
+  if(r.x) parts.push(r.x);
+  return parts.join(" + ");
+}
+
+const COLS = [
+  ["name","Recipe",0],["ing","Ingredients",0,1],["y","Yield",1],["sell","Sell each",1],
+  ["cost","Cost",1],["profit","Profit / batch",1],["roi","ROI",1],["t","Nights",1],["night","Profit / night",1],
+  ["setup","Setup (one-time)",1]
+];
+function val(o,k){
+  switch(k){case "name":return o.r.n; case "y":return o.y; case "t":return o.t||null;
+    case "setup":return (o.r.setup||[]).length?o.setup:null; default:return o[k];}
+}
+
+function render(){
+  renderCraft();
+  const all = R.map(calc);
+  // tabs
+  $("tabs").innerHTML = ["All",...CATS].map(c=>{
+    const n = c==="All"?R.length:R.filter(r=>r.c===c).length;
+    return `<button class="tab" aria-pressed="${st.cat===c}" data-c="${c}">${c}<span class="c">${n}</span></button>`;
+  }).join("");
+  const q = st.q.trim().toLowerCase();
+  let rows = all.filter(o=>(st.cat==="All"||o.r.c===st.cat)
+    && (!q || (o.r.n+" "+ingText(o.r)+" "+o.r.c).toLowerCase().includes(q))
+    && (!st.hide || o.profit!=null));
+  const cmp = (a,b)=>{
+    const x=val(a,st.sort), y=val(b,st.sort);
+    if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1;
+    return (typeof x==="string" ? x.localeCompare(y) : x-y)*st.dir;
+  };
+  // tiles
+  const priced = rows.filter(o=>o.profit!=null);
+  const best = (k)=>priced.filter(o=>o[k]!=null).sort((a,b)=>b[k]-a[k])[0];
+  const bp=best("profit"), bn=best("night"), br=best("roi");
+  const tile=(k,v,d)=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d" title="${d}">${d}</div></div>`;
+  $("tiles").innerHTML =
+    tile("Recipes shown", rows.length, `${priced.length} with full price data`)+
+    tile("Best profit / batch", bp?sgn(bp.profit)+" cr":"—", bp?bp.r.n:"")+
+    tile("Best profit / night", bn?sgn(bn.night)+" cr":"—", bn?bn.r.n:"no timed recipes in view")+
+    tile("Best return on cost", br?Math.round(br.roi).toLocaleString("en-US")+"%":"—", br?br.r.n:"");
+  // head
+  $("head").innerHTML = COLS.map(([k,l,num,nosort])=>
+    `<th class="${num?"n ":""}${nosort?"":"s"}" data-k="${k}" ${st.sort===k?`aria-sort="${st.dir>0?"ascending":"descending"}"`:""}>${l}<span class="ar">${st.sort===k?(st.dir>0?"▲":"▼"):""}</span></th>`).join("");
+  // body
+  const max = Math.max(1,...rows.map(o=>Math.abs(o.profit||0)));
+  const rowHtml = o=>{
+    const r=o.r, p=o.profit;
+    const bar = p==null?"":`<div class="bar"><i class="${p>=0?"pos":"neg"}" style="width:${Math.max(2,Math.abs(p)/max*100)}%"></i></div>`;
+    const su=(r.setup||[]).map(x=>`${x[0]}${x[1]!=null?" "+fmt(x[1]):" (price n/a)"}`).join(" + ");
+    return `<tr>
+      <td class="rc">${ico(recipeIcon(r.n),36)}<span class="nm">${r.n}</span>${st.cat==="All"&&q?`<span class="badge">${r.c}</span>`:""}${o.grade?`<span class="badge">${o.grade}</span>`:""}${r.note?`<div class="note">${r.note}</div>`:""}${r.chem?`<a class="lnk" href="#/chem/${r.chem}">Full process, step by step →</a>`:""}</td>
+      <td class="ing">${ingHtml(r)}</td>
+      <td class="n">${r.chem?"≈ ":""}${fmt(o.y)}</td>
+      <td class="n">${fmt(o.sell)}</td>
+      <td class="n">${o.cost==null?'<span class="muted">not priced</span>':fmt(o.cost)}</td>
+      <td class="n pcell"><div class="pval">${p==null?'<span class="muted">—</span>':(p>0?"▲":p<0?"▼":"")+" "+sgn(p)}</div>${bar}</td>
+      <td class="n">${o.roi==null?(p!=null&&o.cost===0?'<span class="muted">no cost</span>':"—"):Math.round(o.roi).toLocaleString("en-US")+"%"}</td>
+      <td class="n">${o.t?(o.t!==r.t?`<b title="Base ${r.t}; changed by your printer modules">${o.t}</b>`:o.t):"—"}</td>
+      <td class="n">${o.night==null?"—":sgn(o.night)}</td>
+      <td class="note">${su||"—"}${(r.setup||[]).length>1&&o.setupKnown?` = <b>${fmt(o.setup)}</b>`:""}${o.be==null?"":`<br>Pays back in <b>${o.be}</b> ${o.be===1?"batch":"batches"}`}</td>
+    </tr>`;
+  };
+  let html="";
+  if(st.cat==="All" && !q){
+    for(const c of CATS){
+      const g = rows.filter(o=>o.r.c===c).sort(cmp);
+      if(!g.length) continue;
+      html += `<tr class="cat"><td colspan="${COLS.length}">${ico(CICON[c],22)}${c} · ${g.length}</td></tr>` + g.map(rowHtml).join("");
+    }
+  } else html = rows.sort(cmp).map(rowHtml).join("");
+  $("body").innerHTML = html || `<tr><td colspan="${COLS.length}" class="muted">No recipes match.</td></tr>`;
+}
+
+function renderPrices(){
+  const groups = {};
+  for(const k in PRICE_DEFAULTS) if(k!=="coffeebean") (groups[PRICE_DEFAULTS[k][2]] ||= []).push(k);
+  $("prices").innerHTML = Object.entries(groups).map(([g,ks])=>
+    `<div class="pgroup"><h3>${g}</h3><div class="pgrid">${ks.map(k=>
+      `<label><span>${ico(PICON[k],20)}${PRICE_DEFAULTS[k][0]}</span><input type="number" min="0" step="1" data-p="${k}" value="${PRICES[k]}"></label>`).join("")}</div></div>`
+  ).join("") + `<div class="pgroup"><button class="plain" id="reset">Reset to base prices</button></div>`;
+}
+
+// ---------- machines & modules ----------
+// universal modules: Performance / Efficiency / Quality in %, cost in credits; each is 2x2 cells (max 6 per bay)
+const MODS = {
+  p:  {n:"Performance Module", P:16, E:0, Q:0, c:70, ic:"system_module_performance"},
+  e:  {n:"Efficiency Module", P:0, E:16, Q:0, c:70, ic:"system_module_efficiancy"},
+  q:  {n:"Quality Module", P:0, E:0, Q:8, c:70, ic:"system_module_quality"},
+  eco:{n:"Eco Module", P:-16, E:32, Q:0, c:100, ic:"system_module_eco"},
+  oc: {n:"Overclock Module", P:36, E:-44, Q:0, c:100, ic:"system_module_overclock"},
+  opt:{n:"Streamlining (Optimization) Module", P:8, E:25, Q:-16, c:125, ic:"system_module_streamlining"},
+  ref:{n:"Refinement (Refining) Module", P:-8, E:-15, Q:25, c:100, ic:"system_module_fineness"},
+  nc: {n:"Neural Core Module (Capped)", P:100, E:-100, Q:50, c:250, ic:""},
+};
+const MAX_UNIVERSAL = 6;
+const pct = v => (v>0?"+":v<0?"−":"")+Math.abs(Math.round(v*100)/100)+"%";
+const WCAPS = [[200,100],[100,99.9],[75,99.8],[50,99.65],[25,99.35],[15,99.15],[-1e9,99.01]];
+const waterCap = Q => WCAPS.find(x=>Q>=x[0])[1];
+const MACH = {
+  printer:{n:"3D Printer", kj:8, ic:"7413c241b8eb5c2d12b7", f:{P:1,E:1,Q:.25},
+    sp:[{id:"melee",n:"Melee Batch Module",P:-50,E:-50,Q:0,c:250,max:3,d:"+1 weapon on every melee print; halves speed, +50% power"}],
+    note:"Metal Printer Module (+50% power) and CNC Module (−25% speed, +25% power) are applied automatically to the recipes that need them. Printer Nights and Profit / night in the recipe table follow this loadout.",
+    res:s=>{const sp=24*Math.max(.05,1+s.P/100); return [["Print speed",fmt(Math.round(sp*100)/100)+" work / night (base 24)"],["1 / 2 / 3 / 5-night jobs take",[1,2,3,5].map(n=>Math.ceil(n*24/sp-1e-9)).join(" / ")+" nights"],["Power per job",fmt(Math.round(s.kj*100)/100)+" kJ (base 8)"],["Quality bonus",pct(s.Q)+" (counted at a quarter)"]];}},
+  furnace:{n:"Furnace", kj:8, ic:"furnace", f:{P:1,E:1,Q:1},
+    note:"One smelt per night whatever the Performance. Every 100 Quality lifts ingot purity one step (Low → Fair → High); ingot rows in the recipe table follow this. The Blast module doubles power use.",
+    res:s=>[["Ingot purity",(Math.floor(Math.max(0,s.Q)/100)?"+"+Math.floor(s.Q/100)+" step(s)":"no change")+" — "+fmt(Math.max(0,Math.ceil(100-(s.Q%100+100)%100)))+" Quality to the next step"],["Smelts per night","1 (Performance has no effect)"],["Power per smelt",fmt(Math.round(s.kj*100)/100)+" kJ (base 8)"]]},
+  purifier:{n:"Water Purifier", kj:4, ic:"", f:{P:1,E:1,Q:1},
+    note:"Performance adds to the nightly removal factor; Quality raises the purity cap in steps at +15 / +25 / +50 / +75 / +100 / +200. The water purification section below uses this loadout.",
+    res:s=>[["Max purity (cap)",waterCap(s.Q)+"% — "+waterGrade(waterCap(s.Q)).n],["Nightly removal",pct(s.P)+" → factor "+fmt(Math.round(Math.max(0,1+s.P/100)*100)/100)+"× on water at 98%+ (base 1×)"],["Power per night",fmt(Math.round(s.kj*100)/100)+" kJ (base 4)"]]},
+  farm:{n:"Moisture Farm", kj:6, ic:"", f:{P:1,E:1,Q:1},
+    note:"Each extra farm running the same night lowers every farm's output. Quality raises the water grade it makes; the thresholds are not documented.",
+    res:s=>[["Water per night",fmt(Math.round(850*Math.max(0,1+s.P/100)))+" ml (base 850)"],["Water grade","Quality "+pct(s.Q)],["Power per night",fmt(Math.round(s.kj*100)/100)+" kJ (base 6)"]]},
+  evap:{n:"Evaporator", kj:6, ic:"4ed89395c8d5db8bfbfd", f:{P:1,E:1,Q:1},
+    sp:[{id:"srm",n:"Solvent Recovery Module",P:0,E:-25,Q:50,c:275,max:2,d:"recovers only solvent; +50% quality, +25% power"}],
+    note:"With a Solvent Recovery Module the share of alcohol you get back equals the Quality bonus, capped at 100%.",
+    res:s=>[["Liquid removed per night",fmt(Math.round(300*Math.max(0,1+s.P/100)))+" ml (base 300)"],["Alcohol recovered",((mods.evap&&mods.evap.s.srm)?Math.max(0,Math.min(100,Math.round(s.Q)))+"%":"0% — needs a Solvent Recovery Module")],["Power per night",fmt(Math.round(s.kj*100)/100)+" kJ (base 6)"]]},
+  hydro:{n:"Hydroponic System", kj:8, ic:"740aa0a304edce914731", f:{P:.5,E:1,Q:.5},
+    sp:[{id:"loom",n:"Kotton Auto Loom Module",P:-50,E:-100,Q:0,c:200,max:1,d:"Kotton harvests arrive as fabric; −50% speed, double power"},{id:"reed",n:"Hydroreed Filter Module",P:0,E:-15,Q:0,c:105,max:3,d:"1 Hydroreed Filter per module at each harvest; +15% power"}],
+    note:"Performance and Quality count at half here. Water quality, plant health and traits change the harvest more than modules do.",
+    res:s=>{const sp=8*Math.max(.05,1+s.P/100); return [["Growth speed",fmt(Math.round(sp*100)/100)+" (base 8)"],["Dream Cap harvest (base 4 nights)",Math.ceil(4*8/sp-1e-9)+" nights"],["Quality bonus",pct(s.Q)+" (counted at half)"],["Power per night",fmt(Math.round(s.kj*100)/100)+" kJ (base 8)"]];}},
+  dna:{n:"DNA Manipulator", kj:12, ic:"d1d34a7c5040fcc76996", f:{P:.5,E:1,Q:.5},
+    sp:[{id:"stab",n:"Genetic Stabilizer Module",P:-50,E:-25,Q:0,c:500,max:1,d:"the donor seed survives extraction; −50% speed, +25% power"}],
+    note:"Performance and Quality count at half here.",
+    res:s=>[["Speed",fmt(Math.round(10*Math.max(.05,1+s.P/100)*100)/100)+" (base 10)"],["Quality bonus",pct(s.Q)+" (counted at half)"],["Power per job",fmt(Math.round(s.kj*100)/100)+" kJ (base 12)"]]},
+  agewell:{n:"AgeWell", kj:24, ic:"", f:{P:.5,E:.5,Q:1},
+    note:"Performance and Efficiency count at half here. Each day of age adds about 3 base credits to Bloomberry wine.",
+    res:s=>[["Age added per cycle",(1+Math.floor(Math.max(0,s.Q)/125))+" day(s) — every 125 Quality adds one"],["Power per cycle",fmt(Math.round(s.kj*100)/100)+" kJ (base 24)"]]},
+  deseq:{n:"Cryptographic Desequencer", kj:10, ic:"desequencer", f:{P:1,E:1,Q:1},
+    note:"The chip is kept, so only the blank card and power are spent.",
+    res:s=>[["Speed",fmt(Math.round(33*Math.max(.05,1+s.P/100)*100)/100)+" (base 33)"],["Power per card",fmt(Math.round(s.kj*100)/100)+" kJ (base 10)"]]},
+  mirage:{n:"Mirage Projector", kj:16, ic:"", f:{P:.25,E:1,Q:.5},
+    note:"Performance counts at a quarter and Quality at half here. Base effect is +100 shop attractiveness for the next day.",
+    res:s=>[["Performance / Quality reaching the machine",pct(s.P)+" / "+pct(s.Q)],["Power per night",fmt(Math.round(s.kj*100)/100)+" kJ (base 16)"]]},
+};
+const mods = {};
+try{ Object.assign(mods, JSON.parse(localStorage.getItem("ps-mods")||"{}")); }catch(e){}
+const saveMods = () => { try{ localStorage.setItem("ps-mods", JSON.stringify(mods)); }catch(e){} };
+let machSel = "printer";
+function machStats(key, extra){
+  const M=MACH[key], m=mods[key]||{u:{},s:{}};
+  let P=0,E=0,Q=0,cost=0,n=0;
+  for(const id in MODS){ const c=m.u[id]||0; P+=c*MODS[id].P; E+=c*MODS[id].E; Q+=c*MODS[id].Q; cost+=c*MODS[id].c; n+=c; }
+  for(const sp of M.sp||[]){ const c=m.s[sp.id]||0; P+=c*sp.P; E+=c*sp.E; Q+=c*sp.Q; cost+=c*sp.c; }
+  if(extra){ P+=extra.P||0; E+=extra.E||0; }
+  return {raw:{P,E,Q}, P:P*M.f.P, E:E*M.f.E, Q:Q*M.f.Q, cost, n, kj:Math.max(1, M.kj*(1-E*M.f.E/100))};
+}
+const MELEE = /^(Box Cutter|Kitchen Knife|Hatchet|Meat Cleaver|Combat Knife|Combat Machete)/;
+function printerFor(r){
+  const metal=(r.setup||[]).includes(MPM), cnc=(r.setup||[]).includes(CNC);
+  const s=machStats("printer",{P:cnc?-25:0, E:(metal?-50:0)+(cnc?-25:0)});
+  const speed=24*Math.max(.05,1+s.P/100);
+  return {nights:Math.ceil(r.t*24/speed-1e-9), extra:MELEE.test(r.n)?((mods.printer&&mods.printer.s.melee)||0):0, kj:s.kj};
+}
+const furnaceSteps = () => Math.floor(Math.max(0,machStats("furnace").Q)/100);
+function renderMach(){
+  const M=MACH[machSel], m=(mods[machSel] ||= {u:{},s:{}}), s=machStats(machSel);
+  const step=(attr,id,c,max)=>`<span class="stp"><button class="plain" data-${attr}="${id}" data-dir="-1" ${c<=0?"disabled":""} aria-label="Remove one">−</button><b>${c}</b><button class="plain" data-${attr}="${id}" data-dir="1" ${c>=max?"disabled":""} aria-label="Add one">+</button></span>`;
+  const statTxt=o=>[["P","Performance"],["E","Efficiency"],["Q","Quality"]].filter(x=>o[x[0]]).map(x=>`${pct(o[x[0]])} ${x[1]}`).join(", ");
+  $("machTabs").innerHTML = Object.entries(MACH).map(([k,v])=>{const c=machStats(k); return `<button class="tab" aria-pressed="${k===machSel}" data-mach="${k}">${ico(v.ic,20)}${v.n}${c.cost?`<span class="c">${fmt(c.cost)} cr fitted</span>`:""}</button>`}).join("");
+  $("machBody").innerHTML = `
+    <div class="mgrid">
+      <div>
+        <h3 class="sh" style="margin-top:0">Modules in the ${M.n} <span class="muted" style="font-weight:400">— ${s.n} of ${MAX_UNIVERSAL} universal slots used</span></h3>
+        <table class="qt mt"><tbody>
+        ${Object.entries(MODS).map(([id,o])=>`<tr><td>${ico(o.ic,22)}<b>${o.n}</b><div class="note">${statTxt(o)} · ${o.c} cr</div></td><td class="n">${step("mod",id,m.u[id]||0,(m.u[id]||0)+MAX_UNIVERSAL-s.n)}</td></tr>`).join("")}
+        ${(M.sp||[]).map(o=>`<tr><td><b>${o.n}</b> <span class="badge">this machine only</span><div class="note">${o.d} · ${o.c} cr</div></td><td class="n">${step("sp",o.id,m.s[o.id]||0,o.max)}</td></tr>`).join("")}
+        </tbody></table>
+        <button class="plain" id="machReset" style="margin-top:8px">Remove all modules from this machine</button>
+      </div>
+      <div>
+        <h3 class="sh" style="margin-top:0">What this loadout does</h3>
+        <table class="qt mt"><thead><tr><th>Stat</th><th class="n">Fitted total</th><th class="n">Counts at</th><th class="n">Reaches machine</th></tr></thead><tbody>
+        ${[["P","Performance"],["E","Efficiency"],["Q","Quality"]].map(x=>`<tr><td>${x[1]}</td><td class="n">${pct(s.raw[x[0]])}</td><td class="n">× ${M.f[x[0]]}</td><td class="n"><b>${pct(s[x[0]])}</b></td></tr>`).join("")}
+        </tbody></table>
+        <div class="calc">${M.res(s).map(r=>`<div><div class="k">${r[0]}</div><div class="v" style="font-size:15px">${r[1]}</div></div>`).join("")}<div><div class="k">Module cost</div><div class="v" style="font-size:15px">${fmt(s.cost)} cr</div></div></div>
+        <div class="note">${M.note}</div>
+      </div>
+    </div>`;
+}
+
+// ---------- water purification ----------
+const WGRADES = [{n:"Pure Water",min:99.9,m:1},{n:"High-Quality",min:99,m:.5},{n:"Basewater",min:98,m:0},{n:"Ghostwater",min:96,m:-.33},{n:"Rustwater",min:90,m:-.75},{n:"Gutterflow",min:0,m:-.9}];
+const waterGrade = p => WGRADES.find(g=>p>=g.min-1e-9);
+const CONTAINERS = [
+  {n:"Bottle of Water (Micro)", ml:250, v:3, ic:"mini_bottle"},
+  {n:"Bottle of Water (Small)", ml:450, v:4, ic:"small_bottled_water"},
+  {n:"Bottle of Water (Standard)", ml:750, v:5, ic:"bottled_water"},
+  {n:"Bottle of Water (Large)", ml:2000, v:9, ic:"large_bottled_water"},
+  {n:"Water Pitcher", ml:3000, v:0, ic:""},
+  {n:"Jug of Water", ml:6000, v:15, ic:""},
+];
+const wst = {purity:95.5, target:"99", custom:1000};
+const D_PTS = [[37.5,20],[62.5,15],[80,10],[88.5,5],[94,2],[98,1]];
+function removalFactor(p){
+  if(p<=D_PTS[0][0]) return D_PTS[0][1];
+  for(let i=1;i<D_PTS.length;i++) if(p<=D_PTS[i][0]){ const [a,b]=D_PTS[i-1],[c,d]=D_PTS[i]; return b+(d-b)*(p-a)/(c-a); }
+  return 1;
+}
+// one purifier night: budget ≈ (25 + 0.003 × min(volume, 10,000)) × max(0, D + Performance/100) × 1.25 ml
+function simWater(vol, purity, P, Q, target){
+  const cap=waterCap(Q), goal=target==="cap"?cap:Math.min(+target,100), trace=[purity];
+  let p=purity, first=0;
+  for(let n=0;n<99 && p<Math.min(goal,cap)-1e-6;n++){
+    const budget=(25+0.003*Math.min(vol,10000))*Math.max(0,removalFactor(p)+P/100)*1.25;
+    const conv=Math.min(budget, vol*(100-p)/100, vol*(cap-p)/100);
+    if(conv<1e-6) break;
+    if(!n) first=conv;
+    p+=100*conv/vol; trace.push(p);
+  }
+  return {nights:trace.length-1, final:p, trace, first, cap, reached:p>=goal-1e-6};
+}
+const waterValue = (ml,p,cv) => (ml/1000*40*(1+waterGrade(p).m)+cv)*st.sellMod;
+function renderWater(){
+  const s=machStats("purifier"), cap=waterCap(s.Q), f2=v=>(Math.round(v*100)/100).toFixed(2);
+  const row=(c)=>{
+    const r=simWater(c.ml,wst.purity,s.P,s.Q,wst.target), v0=waterValue(c.ml,wst.purity,c.v), v1=waterValue(c.ml,r.final,c.v);
+    return `<tr><td class="nm">${ico(c.ic,22)}${c.n}</td><td class="n">${fmt(c.ml)} ml</td><td class="n">${f2(r.first)} ml</td>
+      <td class="n">${r.reached?`<b>${r.nights}</b> ${r.nights===1?"night":"nights"}`:`<span class="warn" style="margin:0">can't — stops at ${f2(r.final)}%</span>`}</td>
+      <td class="ing">${r.trace.map(f2).join(" → ")}%</td><td>${waterGrade(r.final).n}</td>
+      <td class="n">${fmt(v0)} → <b>${fmt(v1)}</b></td><td class="n">${sgn(v1-v0)}</td>
+      <td class="n">${r.nights?fmt(Math.round(c.ml/r.nights)/1000)+" L":"—"}</td><td class="n">${r.nights?sgn((v1-v0)/r.nights):"—"}</td></tr>`;
+  };
+  const loadouts=[["No modules",0,0,0],["1 × Performance",16,8,70],["3 × Performance",48,0,210],["1 × Overclock",36,0,100],["2 × Quality",0,16,140],["1 × Refinement",-8,25,100],["2 × Refinement",-16,50,200],["4 × Refinement",-32,100,400],["1 × Neural Core (Capped)",100,50,250],["2 × Neural Core (Capped)",200,100,500],["2 × Neural Core + 2 × Performance",232,100,640]];
+  loadouts[1][2]=0;
+  $("waterBody").innerHTML = `
+    <div class="controls">
+      <label class="inl">Starting purity <input type="number" data-w="purity" min="0" max="100" step="0.1" value="${wst.purity}"> %</label>
+      <label class="inl">or pick a grade <select data-w="preset"><option value="">—</option><option value="85">Gutterflow (85%)</option><option value="93">Rustwater (93%)</option><option value="95.5">Rustwater after tablets (95.5%)</option><option value="97">Ghostwater (97%)</option><option value="98.5">Basewater (98.5%)</option><option value="99.2">High-Quality (99.2%)</option></select></label>
+      <label class="inl">Target <select data-w="target">${[["98","Basewater (98%)"],["99","High-Quality (99%)"],["99.9","Pure Water (99.9%)"],["cap","As far as the purifier goes"]].map(o=>`<option value="${o[0]}" ${o[0]===wst.target?"selected":""}>${o[1]}</option>`).join("")}</select></label>
+      <label class="inl">Custom volume <input type="number" data-w="custom" min="1" step="50" value="${wst.custom}"> ml</label>
+    </div>
+    <div class="best"><b>Your Water Purifier:</b> cap <b>${cap}%</b> (${waterGrade(cap).n}), Performance ${pct(s.P)}, Quality ${pct(s.Q)}, ${fmt(Math.round(s.kj*100)/100)} kJ per night, ${fmt(s.cost)} cr of modules.
+      <button class="plain" id="editPurifier" style="margin-left:8px">Change purifier modules</button></div>
+    <div class="tablewrap"><table class="qt"><thead><tr><th>Container (full)</th><th class="n">Volume</th><th class="n">Removed night 1</th><th class="n">Nights to target</th><th>Purity night by night</th><th>Ends as</th><th class="n">Value before → after</th><th class="n">Gain</th><th class="n">Litres / night</th><th class="n">Gain / night</th></tr></thead><tbody>
+      ${CONTAINERS.map(row).join("")}${row({n:"Custom volume",ml:Math.max(1,wst.custom),v:0,ic:""})}</tbody></table></div>
+    <div class="note" style="margin-top:6px">One container per night. Value = 40 cr per litre × grade modifier + the container's own value, before markups. Timings are an estimate from the community's formula for the reworked purifier; the game rounds to microlitres and can stop early if only chemical contaminant is left. Expect it to be off by a night when a batch lands within a few hundredths of a percent of a grade line — a player-measured 6 L jug went 95.50 → 97.00 → 98.15 → 99.00% in 3 nights, where this model gives 98.98% after the third.</div>
+    <h3 class="sh">How modules change the purifier — full 6 L Jug and 2 L Large bottle, from ${wst.purity}%</h3>
+    <div class="tablewrap"><table class="qt"><thead><tr><th>Loadout</th><th class="n">Performance</th><th class="n">Quality</th><th class="n">Max purity</th><th>Best grade</th><th class="n">Jug: nights to cap</th><th class="n">Large: nights to cap</th><th class="n">Nights to Pure Water (Jug)</th><th class="n">Module cost</th></tr></thead><tbody>
+      ${loadouts.map(l=>{const j=simWater(6000,wst.purity,l[1],l[2],"cap"), b=simWater(2000,wst.purity,l[1],l[2],"cap"), pw=simWater(6000,wst.purity,l[1],l[2],"99.9");
+        return `<tr><td class="nm">${l[0]}</td><td class="n">${pct(l[1])}</td><td class="n">${pct(l[2])}</td><td class="n">${j.cap}%</td><td>${waterGrade(j.cap).n}</td><td class="n">${j.nights}</td><td class="n">${b.nights}</td><td class="n">${pw.reached?pw.nights:"—"}</td><td class="n">${fmt(l[3])}</td></tr>`}).join("")}</tbody></table></div>
+    <details class="sec" data-d="wref" ${ch.open.wref?"open":""}><summary>Water reference: grades, tools, purifier rules</summary><div class="refgrid" style="margin-top:0">
+      <div class="ref"><h3>Grades and price</h3><table><thead><tr><th>Grade</th><th>Purity</th><th class="n">Price</th><th class="n">Per litre</th></tr></thead><tbody>
+        ${WGRADES.map((g,i)=>`<tr><td>${g.n}</td><td>${i?g.min+"% to below "+WGRADES[i-1].min+"%":"99.9% and above"}</td><td class="n">${g.m>0?"+":g.m<0?"−":""}${Math.abs(Math.round(g.m*100))}%</td><td class="n">${fmt(Math.round(40*(1+g.m)*10)/10)} cr</td></tr>`).join("")}</tbody></table>
+        <div class="note" style="margin-top:6px">Extra purity inside a band earns nothing, so blend surplus High-Quality with Basewater down to just over 99%.</div></div>
+      <div class="ref"><h3>Purity cap by Quality</h3><table><thead><tr><th>Total Quality on the purifier</th><th class="n">Max purity</th></tr></thead><tbody>
+        ${WCAPS.slice().reverse().map((c,i)=>`<tr><td>${i?"+"+c[0]+" or more":"Below +15 (stock)"}</td><td class="n">${c[1]}%</td></tr>`).join("")}</tbody></table>
+        <div class="note" style="margin-top:6px">A single Quality Module (+8) reaches no step. Pure Water needs +100.</div></div>
+      <div class="ref" style="grid-column:1/-1"><h3>What each tool removes</h3><div class="tablewrap"><table><thead><tr><th>Tool</th><th>Handles</th><th>Limits</th></tr></thead><tbody>
+        <tr><td>Water Purification Tablet</td><td>Microbes, and chemical contaminant down to about 0.7%</td><td>Removes about 80 ml per tablet; takes 15 ml of space. 1 per 2 L bottle, 2 per 6 L jug</td></tr>
+        <tr><td>UV Lamp</td><td>Microbes (turns them into water)</td><td>Never used up; fits inside a pitcher</td></tr>
+        <tr><td>Water Filter in a pitcher</td><td>Plant matter, debris, organic waste, microplastics, minerals</td><td>400 durability, about 115 per pass (≈ 3 batches). Does not remove microbes</td></tr>
+        <tr><td>Advanced Water Filter</td><td>Same as the Water Filter</td><td>Regains 50 durability a day</td></tr>
+        <tr><td>Kotton Fabric in a pitcher</td><td>Plant matter and insoluble debris</td><td>Cheap first pass on very dirty water</td></tr>
+        <tr><td>HydraTech Micro Water Purifier</td><td>Everything, instantly, but only up to 98%</td><td>400 durability at 1 per 100 ml (40 litres)</td></tr>
+        <tr><td>Water Purifier (machine)</td><td>Everything overnight: particles, organics and microbes first, then minerals, heavy metal, chemicals last</td><td>One container per night, 4 kJ; stops at its purity cap</td></tr>
+        </tbody></table></div></div>
+      <div class="ref" style="grid-column:1/-1"><h3>Fastest routine and purifier rules</h3><ul>
+        <li><b>Order:</b> tablet (and UV lamp if you have one) → Water Filter → Water Purifier overnight → test → label. Softening first can cut a 6 L Rustwater jug from 3 nights to 1–2.</li>
+        <li><b>Dirtier water cleans faster:</b> the removal factor is 1× at 98%+, 2× at 94%, 5× at 88.5%, 10× at 80%, 15× at 62.5% and 20× at 37.5% or below. Performance adds to that factor (+100% Performance = +1).</li>
+        <li><b>Bigger containers remove more per night but less per litre:</b> the nightly budget grows from about 31 ml for an empty-ish bottle to about 54 ml for a 6 L jug (at 98%+). Small bottles finish in one night; the jug finishes the most litres per night.</li>
+        <li><b>The stock purifier cannot make Pure Water.</b> Its 99.01% cap is High-Quality; reaching 99.9% needs +100 Quality (for example 4 Refinement Modules or 2 Capped Neural Cores).</li>
+      </ul></div>
+    </div></details>`;
+}
+
+// ---------- chemistry ----------
+const ch = {bl:0, fin:0, grade:"best", contra:true, prod:"dream", qty:10, dose:{}, open:{ratios:true, effort:true, ref:false}};
+document.addEventListener("toggle", e=>{ const k=e.target.dataset && e.target.dataset.d; if(k) ch.open[k]=e.target.open; }, true);
+const LOSS=[.35,.2,.1,.05,0], FINC=[.12,.06,.03,.01,0];
+const GRADES=[
+  {n:"Lab Pure",min:99,m:1.35,r:"99%+"},{n:"Pharma Grade",min:90,m:.85,r:"90–99%"},{n:"Near-Pharma",min:80,m:.40,r:"80–90%"},
+  {n:"Street Standard",min:60,m:0,r:"60–80%"},{n:"Cut Product",min:45,m:-.45,r:"45–60%"},{n:"Junk Grade",min:30,m:-.75,r:"30–45%"},{n:"Starch Grade",min:0,m:-.95,r:"under 30%"}];
+const keep = () => 1-LOSS[ch.bl];
+// mush/caffeine per item are estimates back-calculated from the Steam guide's per-cap profit figures
+const MUSH = {dream:27, night:18}, CAF_PER_BEAN = 23.5, NOMORE_PER_EXTRACT = 0.6;
+const S = (m,t,x,chips,w)=>({m,t,x,chips:chips||[],w});
+const ALC = S("Liquid container","Add alcohol as the solvent","Alcohol has to be 5× the mush that is in the container at that moment. It is not used up, so pour the mush in about 25 ml at a time: roughly 90 ml of alcohol then handles a whole batch and it evaporates in one night. A Mini Alcohol Bottle is only 70% alcohol (175 ml alcohol + 75 ml water), so pour about 1.4× the alcohol you want.",["Alcohol : mush = 5 : 1","Mini bottle ×1.4"]);
+const PROTEIN = S("Liquid container","Remove the protein","Add acid or base (one, not both) equal to the protein reading on the Composition Spectrometer and wait until protein reads 0. It turns into debris. If more than 0.5 ml of acid or base is left over, add 1 ml of the other to cancel it.",["Acid or base : protein = 1 : 1","Leftover acid : base = 1 : 1"]);
+const FILTER = S("Filter pitcher","Filter the batch","Pour through Kotton Fabric first (plant matter, mush, debris), then through a water filter (fine physical contaminant and minerals). Kotton first saves the water filter's durability.",["Kotton → water filter"]);
+const EVAP = S("Evaporator","Dry it overnight","The Evaporator removes water, alcohol and Lipobond Agent without heating — 300 ml per night, and it must be powered. The batch counts as dry at 0.1 ml or less of those three in total. With a Solvent Recovery Module, put an empty container in the distillate slot to get 50% of the alcohol back as pure alcohol (100% with two modules).",["300 ml / night","Dry = ≤ 0.1 ml liquid"]);
+const fin = (name,vol,unit)=>S("Chem Finisher",`Package as ${name}`,`Put the dry container in the Chem Finisher, select ${name} and press Output. It takes exactly ${vol} ml per ${unit} as an even slice of everything in the container, so anything that isn't the active ingredient lowers purity. The finisher itself adds 12% contamination with no Chem Modules (6 / 3 / 1 / 0% with 1–4).`,[`${vol} ml → 1 ${unit}`]);
+const PROD = {
+  dream:{name:"Dream Dust", unit:"vial", base:18, vol:2, contra:.70, cl:"Medium contraband", cap:100, raw:"dreamcap", rawN:"Dream Caps",
+    units:()=>MUSH.dream*keep()*.5/2,
+    flow:["Dream Cap","Dream Cap Mush","Dream Cap Extract","dry extract","Dream Dust"],
+    intro:"The easiest product to get right, and the only one that reaches Lab Pure every time with a fully upgraded lab. Dream Caps come from the Shady Farmer or from Dream Cap Spores in a Hydroponic System (about 8 caps per harvest).",
+    steps:[
+      S("Blender","Blend the Dream Caps into mush","Attach a liquid container and blend. An unupgraded Blender loses 35% of what goes in; Chem Modules cut that to 20 / 10 / 5 / 0%.",["Loss 35% → 0%"]),
+      ALC,
+      S("Heating Plate","Extract at low heat","Hold 40–49 °C until the mush reads 0, then add the next portion. Half of the mush becomes Dream Cap Extract. An unupgraded plate only targets 99 °C, so hold the range by switching between Low and Off.",["40–49 °C","Mush → 50% extract"],"From 50 °C the mush turns into plant matter instead of extract; from 60 °C the extract itself breaks down."),
+      PROTEIN, FILTER, EVAP, fin("Dream Dust",2,"vial")]},
+  night:{name:"Nightmare Dust", unit:"vial", base:36, vol:4, contra:1, cl:"High contraband", cap:100, raw:"nightcap", rawN:"Nightmare Caps",
+    units:()=>MUSH.night*keep()*.5/4,
+    flow:["Nightmare Cap","Nightmare Cap Mush","Nightmare Extract","dry extract","Nightmare Dust"],
+    intro:"Same chain as Dream Dust with twice the extract per vial and a much less forgiving temperature limit. Nightmare Caps come from the Shady Farmer, or from Dream Cap Spores grown with the Dream Cap Nightmare Hydroponic Module.",
+    steps:[
+      S("Blender","Blend the Nightmare Caps into mush","Same as Dream Caps: 35% loss with no Chem Modules, down to 0% with four.",["Loss 35% → 0%"]),
+      ALC,
+      S("Heating Plate","Extract at low heat","Hold 40–49 °C until the mush reads 0, then add the next portion. Half of the mush becomes Nightmare Extract.",["40–49 °C","Mush → 50% extract"],"Nightmare Extract breaks down quickly from 50 °C — about half is lost per tick at 60 °C. Watch the scanner the whole time."),
+      PROTEIN, FILTER, EVAP, fin("Nightmare Dust",4,"vial")]},
+  caffeine:{name:"Caffeine Pill", unit:"pill", base:10, vol:5, contra:0, cl:"Legal", cap:100, raw:"coffeebean", rawN:"Coffee Beans",
+    units:()=>CAF_PER_BEAN*keep()/5,
+    flow:["Coffee Beans","Coffee Bean Mush","caffeine in solution","dry caffeine","Caffeine Pill"],
+    intro:"Legal, so it builds no suspicion — useful filler between contraband sales. Coffee Beans come from the Retired Farmer or Shady Farmer, or grow your own (plant one bean, harvest about 8).",
+    steps:[
+      S("Blender","Blend the Coffee Beans into mush","35% loss with no Chem Modules, down to 0% with four.",["Loss 35% → 0%"]),
+      S("Liquid container","Strip the fat with Lipobond Agent","Before heating, add Lipobond Agent at about one eighth of the fat reading. The fat is gone within a few ticks and leftover Lipobond is removed later.",["Lipobond : fat = 1 : 8"],"Lipobond boils off above 55 °C, so add it while the batch is cold."),
+      S("Liquid container","Add alcohol","Beans release only 15% of their mush per tick, so they need far less solvent than mushrooms: alcohol at 0.75× the coffee mush or more. Mini Alcohol Bottles are 70% alcohol, so pour about 1.4×.",["Alcohol : mush ≥ 0.75 : 1"]),
+      S("Heating Plate","Extract","Hold 50–78 °C until no mush is left. 75% of the mush becomes caffeine, on top of the caffeine already in the beans.",["50–78 °C","Mush → 75% caffeine"],"The in-game manual says 80 °C or more, but at 80 °C water starts extracting at only 12.5% yield and alcohol boils off above 78 °C. Caffeine itself is not damaged by heat."),
+      PROTEIN, FILTER,
+      S("Evaporator","Dry it","Evaporate overnight (300 ml per night). Or, with a Heating Plate Chem Module, skip the Evaporator and boil above 100 °C until water and alcohol both read 0 — only after all the mush is gone.",["300 ml / night","or boil > 100 °C"]),
+      fin("Caffeine Pill",5,"pill")]},
+  phanta:{name:"Phanta Pill", unit:"pill", base:12, vol:.5, contra:1, cl:"High contraband", cap:86, raw:"restricted", rawN:"Restricted packs",
+    units:()=>47,
+    flow:["Chemical Supplies (Restricted)","N-Methylol Base + Reducing Agent","Phanta","dry Phanta","Phanta Pill"],
+    intro:"The most money from a single purchase, but purity depends on the random heavy metal in the bottles (about 86% on average, 68–95%), which nothing in the lab removes. A Restricted pack unpacks into 2 precursor bottles (N-Methylol with Stabilizing Agent) and 1 Reducing Agent bottle. Requires a Heating Plate with at least one Chem Module.",
+    steps:[
+      S("By hand","Unpack the Restricted pack","Gives 2 bottles of N-Methylol Base (with Stabilizing Agent) and 1 Bottle of Reducing Agent. Scan the bottles to see how much heavy metal they carry.",["1 pack ≈ 235 ml methylol"]),
+      S("Liquid container","Destroy the Stabilizing Agent with acid","Add acid until the Stabilizing Agent reads 0. It turns into debris.",["Acid until stabilizer = 0"],"Any Stabilizing Agent left blocks the same amount of methylol from reacting."),
+      S("Filter pitcher","Filter, then neutralise","Run a water filter for the debris, then cancel leftover acid with base.",["Base : leftover acid = 1 : 1"]),
+      S("Liquid container","Add Reducing Agent","Add Reducing Agent at three quarters of the methylol. Dose the last millilitre precisely — dilute it, or make 0.1 ml 'pills' of it in the Chem Finisher.",["Reducing Agent : methylol = 3 : 4"],"Extra Reducing Agent cannot be removed afterwards."),
+      S("Heating Plate","React","Hold 120–129 °C until the methylol reads 0. 10% of the methylol becomes Phanta, so 5 ml of methylol makes one pill.",["120–129 °C","Methylol → 10% Phanta"],"At 130 °C or more Phanta breaks down."),
+      S("Liquid container","Remove chemical contaminant","Add water and a water purification tablet, then wait until chlorine reads 0. On a batch this small, 0.1 ml chlorine pills made in the finisher work better than a whole tablet (a tablet is 15 ml of chlorine).",["Chlorine cleans to 0.7% of volume"]),
+      S("Evaporator","Dry it","Evaporate overnight, or boil the water off on the plate while staying under 130 °C.",["300 ml / night"]),
+      fin("Phanta Pill",.5,"pill")],
+    extra:"Player reports say customers get a toxicity warning when a pill holds 75% Phanta or more, so some players deliberately stay around 73%."},
+  nomore:{name:"Nomore Injector", unit:"injector", base:50, vol:4, contra:0, cl:"Legal", cap:95, raw:"dreamcap", rawN:"Dream Caps",
+    units:()=>MUSH.dream*keep()*.5*NOMORE_PER_EXTRACT/4,
+    flow:["Dream Cap","Dream Cap Mush","Dream Cap Extract","dry extract","Nomore","dry Nomore","Nomore Injector"],
+    intro:"A two-stage product: make dry Dream Cap Extract first, then react it. Legal, so it builds no suspicion. The formula is a story reward from Li Bei Wen's storyline. Reducing Agent comes only from Restricted packs (one bottle each), and its random heavy metal usually keeps Nomore at Pharma Grade.",
+    steps:[
+      S("Blender","Blend the Dream Caps into mush","35% loss with no Chem Modules, down to 0% with four.",["Loss 35% → 0%"]),
+      S("Heating Plate","Extract with alcohol","Add alcohol at 5× the mush and hold 40–50 °C until the mush is gone. Half the mush becomes Dream Cap Extract.",["Alcohol : mush = 5 : 1","40–50 °C"]),
+      S("Evaporator","Filter and dry completely","Filter with Kotton Fabric, then evaporate. This is required: Nomore only forms while the container holds at most 10% alcohol, so the water and alcohol must be gone before the reaction.",["300 ml / night","Alcohol ≤ 10% of volume"]),
+      S("Liquid container","Add the reagents","Add Reducing Agent equal to the Dream Cap Extract, and Lipobond Agent equal to a quarter of it. Lipobond sets the reaction speed and is not consumed.",["Reducing Agent : extract = 1 : 1","Lipobond : extract = 1 : 4"]),
+      S("Heating Plate","React","Hold 45–55 °C until the extract is used up. The reaction gives Nomore plus insoluble debris.",["45–55 °C"],"Dream Cap Extract degrades above 60 °C, and Lipobond boils off above 55 °C."),
+      PROTEIN,
+      S("Filter pitcher","Filter again","Kotton Fabric, then a water filter, to take out the debris.",["Kotton → water filter"]),
+      S("Evaporator","Evaporate the Lipobond","Dry the batch again so no Lipobond, water or alcohol remains.",["300 ml / night"]),
+      fin("Nomore Injector",4,"injector")]},
+  zyanide:{name:"Zyanide Pill", unit:"pill", base:33, vol:.6, contra:.70, cl:"Medium contraband", cap:95, raw:"zyanide", rawN:"bought Zyanide Pills",
+    units:()=>1/.6,
+    flow:["bought Zyanide Pill","dissolved Zyanide","cleaned and dried","Zyanide Pill"],
+    intro:"Zyanide cannot be synthesised — you refine pills you buy. Each bought pill currently holds 1 ml of Zyanide (a known bug that may be fixed), enough for almost two 0.6 ml pills. The starch in the pill caps the result at Pharma Grade.",
+    steps:[
+      S("Blender","Dissolve the pills","Blend the pills into a liquid container with a little water.",["1 pill = 1 ml Zyanide"]),
+      FILTER,
+      S("Liquid container","Purification tablet","Add a water purification tablet (water must be present) and wait until chlorine reads 0.",["Chlorine cleans to 0.7% of volume"]),
+      EVAP, fin("Zyanide Pill",.6,"pill")]},
+  bc:{name:"Birth Control Pill", unit:"pill", base:15, vol:.1, contra:0, cl:"Legal", cap:92, raw:"bcpill", rawN:"bought Birth Control Pills",
+    units:()=>1,
+    flow:["bought Birth Control Pill","dissolved contraceptive","cleaned and dried","Birth Control Pill"],
+    intro:"Also refine-only: dissolving, cleaning and re-finishing a bought pill just brings it back to about Pharma Grade (starch caps it). Mostly useful because its tiny 0.1 ml recipe lets the Chem Finisher act as a precise measuring tool for acid, base or chlorine.",
+    steps:[
+      S("Blender","Dissolve the pills","Blend the pills into a liquid container with a little water.",[]),
+      FILTER,
+      S("Liquid container","Purification tablet","Add a water purification tablet and wait until chlorine reads 0.",["Chlorine cleans to 0.7% of volume"]),
+      EVAP, fin("Birth Control Pill",.1,"pill")]},
+};
+// ratios for maximum quality: [what, ratio / target, why it matters]
+const Q_COMMON_END = [
+  ["Acid or base : protein","1 : 1, one reagent only","Protein becomes debris. Use acid or base, never both — it only works while one is in excess."],
+  ["Last-drop dosing","Dilute acid/base 1 : 9 in water → 0.1 ml per 1 ml pour","Leftover acid or base counts against purity; dilution lets you match protein exactly."],
+  ["Leftover acid : base","1 : 1 to cancel","Both disappear. Do it whenever more than 0.5 ml is left (any amount if diluted)."],
+  ["Filter order","Kotton Fabric → water filter","Kotton takes plant matter and debris; the water filter takes physical contaminant and minerals."],
+  ["Dryness before finishing","≤ 0.1 ml water + alcohol + Lipobond in total","A wet batch will not finish cleanly. Evaporator removes 300 ml per night."],
+  ["Chem Finisher modules","4 of 4 → 0% added contaminant","12 / 6 / 3 / 1 / 0% with 0–4 modules. Anything under four caps you below Lab Pure."],
+  ["Reagent bottles","Scan; discard any with heavy metal","Each acid, base and Lipobond bottle carries 2–8% random impurity. Heavy metal can never be removed."],
+];
+const QUAL = {
+  dream:{best:"Lab Pure (99%+), every time", need:"4 Finisher modules, clean reagent bottles, temperature never above 49 °C.", rows:[
+    ["Alcohol : mush","5 : 1 (pure alcohol, vs. mush currently in the container)","Full extraction. The manual's 3–6× range works; 5× is the tested figure. Alcohol is not consumed."],
+    ["Mini Alcohol Bottle pour","× 1.43 of the pure alcohol wanted","The bottle is 70% alcohol, 30% water (175 + 75 ml)."],
+    ["Portion size","25 ml mush at a time into ≈ 90 ml alcohol","Keeps the 5 : 1 ratio with little liquid, so it dries in one night."],
+    ["Temperature","40–49 °C","Extract forms from 40 °C. At 50 °C mush becomes plant matter; at 60 °C extract breaks down."],
+    ["Mush → extract","2 : 1 (50%)","The rest becomes plant matter, which the Kotton filter removes."],
+    ...Q_COMMON_END,
+    ["Chemical contaminant","Avoid at the source","Dream Dust has no purification-tablet step, so a dirty acid/base bottle (about 1 in 40) can drop you just under 99%."],
+    ["Extract : vial","2 ml : 1","Purity budget for Lab Pure: at most 0.02 ml of anything else per vial."]]},
+  night:{best:"Lab Pure (99%+)", need:"4 Finisher modules, clean reagent bottles, and strict temperature control — this one is easy to ruin.", rows:[
+    ["Alcohol : mush","5 : 1 (pure alcohol)","Same extraction rule as Dream Cap."],
+    ["Mini Alcohol Bottle pour","× 1.43 of the pure alcohol wanted","70% alcohol, 30% water."],
+    ["Portion size","25 ml mush at a time into ≈ 90 ml alcohol","Small portions also heat more evenly."],
+    ["Temperature","40–49 °C, never 50 °C","Nightmare Extract breaks down from 50 °C; about half is lost per tick at 60 °C."],
+    ["Mush → extract","2 : 1 (50%)","The rest becomes plant matter."],
+    ...Q_COMMON_END,
+    ["Extract : vial","4 ml : 1","Purity budget for Lab Pure: at most 0.04 ml of anything else per vial."]]},
+  caffeine:{best:"Lab Pure (99%+)", need:"4 Finisher modules, fat fully removed before heating, clean reagent bottles.", rows:[
+    ["Lipobond : fat","1 : 8 (about 12% of the fat), added cold","Settles the fat in a few ticks. Lipobond boils off at 55 °C, so it must go in before heating."],
+    ["Alcohol : mush","3 : 4 (0.75×) or more","Beans release only 15% of their mush per tick, so little solvent is needed."],
+    ["Mini Alcohol Bottle pour","× 1.43 of the pure alcohol wanted","70% alcohol, 30% water."],
+    ["Temperature","50–78 °C","Caffeine forms with alcohol from 50 °C. Alcohol boils at 78.4 °C; at 80 °C water takes over at only 12.5% yield."],
+    ["Mush → caffeine","4 : 3 (75%) with alcohol; 8 : 1 (12.5%) with water","Plus the caffeine already present in the beans."],
+    ...Q_COMMON_END,
+    ["Drying shortcut","Boil above 100 °C until water and alcohol read 0","Only after all mush is gone and with a plate module. Caffeine is heat-stable."],
+    ["Caffeine : pill","5 ml : 1","Purity budget for Lab Pure: at most 0.05 ml of anything else per pill."]]},
+  phanta:{best:"Near-Pharma on average (≈ 86%, range 68–95%); Lab Pure only with fish-cleaned reagents", need:"4 Finisher modules, a Heating Plate module, exact Reducing Agent dose, and low heavy metal in the bottles.", rows:[
+    ["Methylol vs Stabilizing Agent","Methylol must exceed stabilizer","The reaction needs more N-Methylol Base than Stabilizing Agent in the container."],
+    ["Acid : Stabilizing Agent","Add until stabilizer reads exactly 0","Every ml left blocks 1 ml of methylol (1 : 1) from reacting."],
+    ["Base : leftover acid","1 : 1","Neutralise after water-filtering the debris."],
+    ["Reducing Agent : methylol","3 : 4 (0.75×)","Too little leaves methylol unreacted; any excess can never be removed."],
+    ["Last ml of Reducing Agent","Dose in 0.1 ml steps","Dilute it, or make 0.1 ml 'pills' with the Birth Control recipe in the Chem Finisher."],
+    ["Temperature","120–129 °C (forms from 110 °C)","From 130 °C Phanta breaks down again."],
+    ["Methylol → Phanta","10 : 1 (10%)","5 ml of methylol per 0.5 ml pill; about 47 pills per pack."],
+    ["Chlorine vs chemical contaminant","Cleans down to 0.7% of total container volume","Needs water present. A whole tablet is 15 ml of chlorine — on a small batch use 0.1 ml chlorine pills. Wait for chlorine = 0."],
+    ["Dryness before finishing","≤ 0.1 ml water + alcohol + Lipobond","Evaporate, or boil the water off while staying under 130 °C."],
+    ["Chem Finisher modules","4 of 4 → 0% added contaminant","12 / 6 / 3 / 1 / 0% with 0–4 modules."],
+    ["Heavy metal","Only Gutter Tilapia remove it: ≈ 3 ml per adult fish per night","Clean each bottle type in a fish tank first (never acid and base together). That lifts Phanta to Lab Pure."],
+    ["Phanta share per pill","Under 75% (0.375 ml of 0.5 ml) to avoid the toxicity flag","Player-reported: purer pills trigger customer toxicity complaints, so maximum purity is not always the best sale."],
+    ["Phanta : pill","0.5 ml : 1",""]]},
+  nomore:{best:"Pharma Grade as standard; Lab Pure with fish-cleaned Reducing Agent", need:"4 Finisher modules, fully dry extract before the reaction, and a clean Reducing Agent bottle.", rows:[
+    ["Alcohol : mush (stage 1)","5 : 1 (pure alcohol)","Same extraction as Dream Dust, at 40–50 °C."],
+    ["Mush → extract","2 : 1 (50%)",""],
+    ["Alcohol in the reaction container","At most 10% of the volume","Nomore only forms below that, which is why the extract must be dried first."],
+    ["Reducing Agent : extract","1 : 1","Err slightly low — unreacted Reducing Agent cannot be removed and carries heavy metal."],
+    ["Lipobond : extract","1 : 4","Sets the reaction speed and is not consumed; err slightly high. It evaporates afterwards."],
+    ["Temperature (stage 2)","45–55 °C","Lipobond boils off at 55 °C and Dream Cap Extract breaks down at 60 °C."],
+    ...Q_COMMON_END.slice(0,5),
+    ["Chem Finisher modules","4 of 4 → 0% added contaminant","12 / 6 / 3 / 1 / 0% with 0–4 modules."],
+    ["Heavy metal in Reducing Agent","Only Gutter Tilapia remove it: ≈ 3 ml per adult fish per night","Each Restricted pack has one bottle, so you use it whatever it carries unless you clean it first."],
+    ["Nomore : injector","4 ml : 1","Purity budget for Lab Pure: at most 0.04 ml of anything else."]]},
+  zyanide:{best:"Pharma Grade (90–99%)", need:"4 Finisher modules. Starch in the bought pill cannot be removed, which caps the grade.", rows:[
+    ["Zyanide per bought pill","1 ml (known bug)","Enough for 1.66 finished pills at 0.6 ml each."],
+    ["Filter order","Kotton Fabric → water filter","Removes debris and physical contaminant."],
+    ["Chlorine vs chemical contaminant","Cleans down to 0.7% of total container volume","Needs water present; wait for chlorine = 0 before evaporating."],
+    ["Dryness before finishing","≤ 0.1 ml water + alcohol + Lipobond",""],
+    ["Chem Finisher modules","4 of 4 → 0% added contaminant",""],
+    ["Zyanide : pill","0.6 ml : 1",""]]},
+  bc:{best:"About Pharma Grade (90–99%)", need:"4 Finisher modules. Starch caps the grade here too.", rows:[
+    ["Filter order","Kotton Fabric → water filter",""],
+    ["Chlorine vs chemical contaminant","Cleans down to 0.7% of total container volume","Needs water present; wait for chlorine = 0."],
+    ["Dryness before finishing","≤ 0.1 ml water + alcohol + Lipobond",""],
+    ["Chem Finisher modules","4 of 4 → 0% added contaminant",""],
+    ["Contraceptive : pill","0.1 ml : 1","The smallest recipe — also the best way to measure 0.1 ml of acid, base or chlorine."]]},
+};
+// dose calculator: spectrometer readings in → exact doses out
+const DOSE = {
+  dream:{in:[["mush","Mush in container",25],["protein","Protein",2]], out:v=>[["Pure alcohol needed",v.mush*5],["…as Mini Alcohol Bottle pour",v.mush*5/.7],["Acid or base",v.protein],["Extract expected",v.mush*.5],["Vials",v.mush*.5/2,""]]},
+  night:{in:[["mush","Mush in container",25],["protein","Protein",2]], out:v=>[["Pure alcohol needed",v.mush*5],["…as Mini Alcohol Bottle pour",v.mush*5/.7],["Acid or base",v.protein],["Extract expected",v.mush*.5],["Vials",v.mush*.5/4,""]]},
+  caffeine:{in:[["mush","Coffee mush",100],["fat","Fat",8],["protein","Protein",4]], out:v=>[["Lipobond Agent",v.fat/8],["Pure alcohol (minimum)",v.mush*.75],["…as Mini Alcohol Bottle pour",v.mush*.75/.7],["Acid or base",v.protein],["Caffeine from mush",v.mush*.75],["Pills (from mush alone)",v.mush*.75/5,""]]},
+  phanta:{in:[["meth","N-Methylol Base",235],["total","Total liquid in container",300]], out:v=>[["Reducing Agent",v.meth*.75],["Phanta expected",v.meth*.1],["Pills",v.meth*.1/.5,""],["Chemical contaminant floor after chlorine",v.total*.007]]},
+  nomore:{in:[["ex","Dry Dream Cap Extract",50],["protein","Protein",2]], out:v=>[["Reducing Agent",v.ex],["Lipobond Agent",v.ex/4],["Alcohol allowed (max)",(v.ex*2.25)/9],["Acid or base",v.protein]]},
+};
+// ---------- quality vs effort ----------
+const MODULE_COST = 250;
+const purityAt = (P,fin) => { let p=P.cap*(1-FINC[fin]); return fin<4 ? Math.min(p,98.9) : p; };
+const gradeAt = (P,fin) => GRADES.find(g=>purityAt(P,fin)>=g.min);
+const EFFORT = {
+  dream:{tiers:true, v:"Two sweet spots: <b>1 Finisher module</b> (Pharma, +85%) and <b>all 4</b> (Lab Pure, +135%). Modules 2 and 3 on their own change nothing for Dream Dust, so either stop at one or save up for the full set. The work per batch is the same at every tier — you need the low heat, the protein step and both filters anyway — so once the modules are in, Lab Pure costs no extra effort. Only bother with 1 : 9 dilution dosing when you are chasing Lab Pure; for Pharma a whole-millilitre pour is close enough."},
+  night:{tiers:true, v:"Same two sweet spots as Dream Dust: <b>1 Finisher module</b> or <b>all 4</b>. Nightmare Dust has the highest value per vial, so the modules pay back fastest here. The real effort is heat control: one slip past 50 °C loses more than a grade ever earns, so a second Heating Plate module (exact temperature) is worth more than perfect dosing. It is high contraband, so a higher price also means more case value per sale."},
+  caffeine:{tiers:true, v:"<b>Do not buy modules for caffeine's sake.</b> At 10 credits base each grade step adds only a few credits per pill, so Finisher modules pay back several times slower here than on Dream or Nightmare Dust (see the table). Use whatever lab your Dream Dust already justified, skip the dilution dosing, and take the quick route: boil it dry on the plate instead of waiting a night. Its value is being legal filler between contraband sales, not margin."},
+  phanta:{tiers:true, v:"<b>Higher is not better here.</b> Players report that a pill with 75% Phanta or more triggers toxicity complaints (selling a harmful product logs endangerment at twice the sale value). Even with no Finisher modules an average pack lands near 76%, so the practical target is about <b>73% — Street Standard</b> — and Finisher modules, fish-cleaned reagents and precise chlorine dosing are wasted effort unless you accept that risk for Near-Pharma (+40%). Spend the effort on the one step that matters: the exact 3 : 4 Reducing Agent dose."},
+  nomore:{v:"<b>Pharma Grade is the sensible target.</b> The Reducing Agent's heavy metal blocks Lab Pure, and the only fix is a fish tank that takes weeks to set up, for a step from +85% to +135% (about 27% more per injector). That only pays if you make Nomore every week. Put the effort into drying the extract fully before the reaction and dosing Reducing Agent slightly low — both cost nothing and protect the grade."},
+  zyanide:{v:"<b>One pass is all there is.</b> Dissolve, filter, tablet, dry, finish: that lifts a bought pill to Pharma and, with 1 ml per pill, nearly doubles the count. Starch caps it there, so nothing beyond the basic clean-up earns anything."},
+  bc:{v:"<b>Not worth the effort as a product.</b> A full lab cycle to add about 13 credits to a 15-credit pill is poor use of the Evaporator's night. Keep the recipe for what it is good at: measuring 0.1 ml doses of acid, base or chlorine."},
+};
+function effortHtml(){
+  const E=EFFORT[ch.prod], P=PROD[ch.prod];
+  let t="";
+  if(E.tiers){
+    const price=n=>P.base*(1+gradeAt(P,n).m)*(1+(ch.contra?P.contra:0))*st.sellMod, p0=price(0);
+    t = `<div class="tablewrap"><table class="qt"><thead><tr><th class="n">Finisher modules</th><th class="n">Max purity</th><th>Grade</th><th class="n">Sell each</th><th class="n">Gain per ${P.unit}</th><th class="n">Module cost</th><th class="n">Pays back after</th><th>Verdict</th></tr></thead><tbody>
+    ${[0,1,2,3,4].map(n=>{const g=gradeAt(P,n), gain=price(n)-p0, same=n>0&&gradeAt(P,n-1).n===g.n;
+      return `<tr><td class="n">${n}${n===ch.fin?' <span class="badge">yours</span>':""}</td><td class="n">${purityAt(P,n).toFixed(1)}%</td><td>${g.n}</td><td class="n">${fmt(price(n))}</td><td class="n">${n?sgn(gain):"—"}</td><td class="n">${n?fmt(n*MODULE_COST):"—"}</td><td class="n">${n&&gain>0?Math.ceil(n*MODULE_COST/gain).toLocaleString("en-US")+" "+P.unit+"s":"—"}</td><td class="ing">${n===0?"Starting point":same?"No change — skip":"Grade step"}</td></tr>`}).join("")}</tbody></table></div>
+    <div class="note" style="margin-top:6px">Purity assumes a clean batch${P.cap<100?` at the typical ${P.cap}% ceiling for this product`:""}; module cost is ${MODULE_COST} cr each. Pay-back counts this product alone — the same modules serve every recipe.</div>`;
+  }
+  return `<div class="best">${E.v}</div>${t}`;
+}
+function chemGrade(P){
+  let p = P.cap*(1-FINC[ch.fin]); if(ch.fin<4) p=Math.min(p,98.9);
+  let best = GRADES.findIndex(g=>p>=g.min);
+  if(ch.grade!=="best") best = Math.max(best, +ch.grade);
+  return GRADES[best];
+}
+const chemSell = P => P.base*(1+chemGrade(P).m)*(1+(ch.contra?P.contra:0));
+// ---------- detail pages: what you need + tickable steps ----------
+const G = {bl:["Blender","1f519ea8c95ad4a30e5f"], hp:["Heating Plate","f3e83617738f2a747ff2"], hpm:["Heating Plate with at least 1 Chem Module (needs > 99 °C)","f3e83617738f2a747ff2"],
+  ev:["Evaporator, powered by an Energy Cell","4ed89395c8d5db8bfbfd"], cf:["Chem Finisher","4a026651286432ab2c56"], sp:["Composition Spectrometer (keep it on the container)","acb9dc4a2642ba6b58c1"],
+  lc:["2 liquid containers (one to blend into, one for the alcohol bath)",""], lc1:["Liquid container",""], kf:["Filter pitcher + Kotton Fabric","kotton_fabric"], wf:["Water filter","water_filter"],
+  alc:["Alcohol: Mini Alcohol Bottles (Common pack) or recovered pure alcohol","common_chemical"], acid:["Bottle of Acidic Solution (Common pack)","med_bottle_red"], base:["Bottle of Basic Solution (Common pack)","med_bottle_blue"],
+  ab:["Acid or base — one bottle, scanned clean (Common pack)","med_bottle_red"], lipo:["Bottle of Lipobond Agent (Common pack)","med_bottle_small_pink"], tab:["Water Purification Tablet","water_tablet"], water:["Clean water","small_bottled_water"],
+  dil:["Water to dilute acid/base 1 : 9 for exact dosing","small_bottled_water"], srm:["Solvent Recovery Module + empty container (get alcohol back)",""], mods:["4 Chem Modules in the Chem Finisher (required for Lab Pure)","ddb0e773f27080c0e665"], blm:["Chem Modules in the Blender (more yield)","ddb0e773f27080c0e665"]};
+const NEED = {
+  dream:{ing:[["Dream Caps — Shady Farmer, or grown from Dream Cap Spores","dream_cap"],G.alc,G.ab], gear:[G.bl,G.hp,G.ev,G.cf,G.sp,G.lc,G.kf,G.wf], opt:[G.mods,G.blm,G.dil,G.srm]},
+  night:{ing:[["Nightmare Caps — Shady Farmer, or Dream Cap Spores + Nightmare module","nightmare_cap"],G.alc,G.ab], gear:[G.bl,G.hp,G.ev,G.cf,G.sp,G.lc,G.kf,G.wf], opt:[G.mods,G.blm,G.dil,["A 2nd Heating Plate module to set an exact temperature","ddb0e773f27080c0e665"]]},
+  caffeine:{ing:[["Coffee Beans — Retired Farmer, Shady Farmer, or home-grown","coffee_bean"],G.lipo,G.alc,G.ab], gear:[G.bl,G.hp,G.ev,G.cf,G.sp,G.lc1,G.kf,G.wf], opt:[G.mods,G.blm,G.dil,["Heating Plate module to boil dry above 100 °C instead of evaporating","ddb0e773f27080c0e665"]]},
+  phanta:{ing:[["Chemical Supplies (Restricted) — 2 N-Methylol bottles + 1 Reducing Agent","restricted_chemical"],G.acid,G.base,G.tab,G.water], gear:[G.hpm,G.ev,G.cf,G.sp,G.lc1,G.wf], opt:[G.mods,G.dil,["Fish tank with Gutter Tilapia to strip heavy metal from the bottles (for Lab Pure)",""]]},
+  nomore:{ing:[["Dream Caps","dream_cap"],G.alc,["Bottle of Reducing Agent (from a Restricted pack)","med_bottle_orange"],G.lipo,G.ab,["Li Bei Wen's Nomore Formula (story reward)",""]], gear:[G.bl,G.hp,G.ev,G.cf,G.sp,G.lc,G.kf,G.wf], opt:[G.mods,G.blm,G.dil]},
+  zyanide:{ing:[["Zyanide Pills, bought","zyanide_pill"],G.water,G.tab], gear:[G.bl,G.ev,G.cf,G.sp,G.lc1,G.kf,G.wf], opt:[G.mods]},
+  bc:{ing:[["Birth Control Pills, bought","birth_control_pill"],G.water,G.tab], gear:[G.bl,G.ev,G.cf,G.sp,G.lc1,G.kf,G.wf], opt:[G.mods]},
+};
+const stepsDone = {};
+try{ Object.assign(stepsDone, JSON.parse(localStorage.getItem("ps-steps")||"{}")); }catch(e){}
+const saveSteps = () => { try{ localStorage.setItem("ps-steps", JSON.stringify(stepsDone)); }catch(e){} };
+const routeProd = () => { const m=location.hash.match(/^#\/chem\/(\w+)$/); return m && PROD[m[1]] ? m[1] : null; };
+function needHtml(){
+  const N=NEED[ch.prod], li=a=>a.map(x=>`<li><span style="width:28px;flex:none;display:inline-flex">${ico(x[1],22)}</span><span>${x[0]}</span></li>`).join("");
+  return `<h3 class="sh">What you need before you start</h3><div class="need">
+    <div><h4>Ingredients and reagents</h4><ul>${li(N.ing)}</ul></div>
+    <div><h4>Machines and tools</h4><ul>${li(N.gear)}</ul></div>
+    <div><h4>For top quality (optional)</h4><ul>${li(N.opt)}</ul></div></div>`;
+}
+function applyRoute(){
+  const p=routeProd();
+  if(p) ch.prod=p;
+  $("detail").hidden=!p; $("dash").hidden=!!p;
+  renderChem();
+  if(p) window.scrollTo(0,0);
+  else if(location.hash==="#chemistry") $("chemistry").scrollIntoView();
+}
+window.addEventListener("hashchange", applyRoute);
+
+function renderChem(){
+  const P = PROD[ch.prod], g=chemGrade(P), detail=!!routeProd(), done=stepsDone[ch.prod]||[];
+  if(!detail){
+    $("detail").innerHTML="";
+    $("labCtl").innerHTML=labHtml();
+    $("chTabs").innerHTML = Object.entries(PROD).map(([k,p])=>`<a class="tab" href="#/chem/${k}">${ico(recipeIcon(p.name),20)}${p.name}<span class="c">${chemGrade(p).n} →</span></a>`).join("");
+    $("chRef").innerHTML=refHtml();
+    return;
+  }
+  const sec=(key,title,body)=>`<details class="sec" data-d="${key}" ${ch.open[key]?"open":""}><summary>${title}</summary>${body}</details>`;
+  const units = Math.floor(P.units()*ch.qty+1e-9), sell=chemSell(P)*st.sellMod, cost=unitCost(P.raw)*ch.qty*st.buyMod;
+  const cell=(k,v)=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  let mid="";
+  if(ch.prod==="dream"||ch.prod==="night"||ch.prod==="nomore"){
+    const mush=MUSH[ch.prod==="night"?"night":"dream"]*keep()*ch.qty, ex=mush*.5;
+    mid = cell("Mush after blending","≈ "+fmt(mush)+" ml")+cell("Alcohol, all at once","≈ "+fmt(mush*5)+" ml")+cell("Alcohol, 25 ml portions","≈ 90 ml")+cell("Extract","≈ "+fmt(ex)+" ml");
+    if(ch.prod==="nomore") mid += cell("Reducing Agent","≈ "+fmt(ex)+" ml")+cell("Lipobond Agent","≈ "+fmt(ex/4)+" ml")+cell("Nomore","≈ "+fmt(ex*NOMORE_PER_EXTRACT)+" ml");
+  } else if(ch.prod==="caffeine"){
+    mid = cell("Caffeine","≈ "+fmt(CAF_PER_BEAN*keep()*ch.qty)+" ml");
+  } else if(ch.prod==="phanta"){
+    const m=235*ch.qty; mid = cell("Methylol","≈ "+fmt(m)+" ml")+cell("Reducing Agent","≈ "+fmt(m*.75)+" ml")+cell("Phanta","≈ "+fmt(m*.1)+" ml");
+  } else if(ch.prod==="zyanide"){ mid = cell("Zyanide","≈ "+fmt(ch.qty)+" ml"); }
+  const html = `
+    <p class="sub" style="margin:12px 0 0">${P.intro}</p>
+    <div class="flow">${P.flow.map(f=>`<b>${ico(FLOWICON[f],20)}${f}</b>`).join("<span>→</span>")}</div>
+    ${needHtml()}
+    <h3 class="sh">1 · Plan the batch</h3>
+    <div class="controls" style="margin-bottom:0"><label class="inl">Batch:<input type="number" id="chQty" min="1" step="1" value="${ch.qty}"> ${P.rawN}</label>
+      <span class="muted">${P.cl} · expected grade: <b style="color:var(--ink)">${g.n}</b> (${g.m>=0?"+":"−"}${Math.abs(g.m*100)}% value)</span></div>
+    <div class="calc">${mid}${cell(P.unit[0].toUpperCase()+P.unit.slice(1)+"s made", "≈ "+units)}${cell("Sell each",fmt(sell)+" cr")}${cell("Revenue",fmt(units*sell)+" cr")}${cell("Ingredient cost",fmt(cost)+" cr")}${cell("Profit",sgn(units*sell-cost)+" cr")}</div>
+    <div class="note" style="margin-bottom:12px">Volumes per cap, bean and pack are estimates; read the real numbers off the Composition Spectrometer. Shared reagents from a Common pack (alcohol, acid, base, Lipobond) are not included in cost.</div>
+    ${doseHtml()}
+    <h3 class="sh">${DOSE[ch.prod]?3:2} · Follow the steps</h3>
+    <div class="prog"><span><b style="color:var(--ink)">${done.length} of ${P.steps.length}</b> steps done</span><div class="bar"><i class="pos" style="width:${done.length/P.steps.length*100}%"></i></div><button class="plain" id="stepsReset">Start over</button></div>
+    <ol class="steps">${P.steps.map((s,i)=>`<li class="step${done.includes(i)?" done":""}"><label class="ck"><input type="checkbox" data-step="${i}" ${done.includes(i)?"checked":""} aria-label="Step ${i+1} done"><span>${i+1}</span></label><div class="mc">${ico(MICON[s.m],26)}${s.m}</div><div class="bd"><div class="tt">${s.t}</div><div class="tx">${s.x}</div>${s.chips.map(c=>`<span class="chip">${c}</span>`).join("")}${s.w?`<div class="warn">⚠ ${s.w}</div>`:""}</div></li>`).join("")}</ol>
+    ${P.extra?`<div class="note" style="margin-top:8px">${P.extra}</div>`:""}
+    ${sec("ratios","All ratios for maximum quality",ratiosHtml())}
+    ${sec("effort","Quality vs effort — where to stop",effortHtml())}
+    ${sec("ref","Reference: grades, machines, temperatures, cleaning",`<div class="refgrid" style="margin-top:0">${refHtml()}</div>`)}`;
+  $("chRef").innerHTML="";
+  $("detail").innerHTML = `
+    <div class="dnav"><a class="btn" href="#chemistry">← Back to dashboard</a>
+      ${Object.entries(PROD).map(([k,p])=>`<a class="tab" aria-pressed="${k===ch.prod}" href="#/chem/${k}">${ico(recipeIcon(p.name),20)}${p.name}</a>`).join("")}</div>
+    <div class="dhead">${ico(recipeIcon(P.name),72)}<div><h1>${P.name} — full process</h1>
+      <div class="facts"><span>Base value <b>${P.base} cr</b></span><span><b>${P.vol} ml</b> per ${P.unit}</span><span>${P.cl}</span><span>Best grade: <b>${QUAL[ch.prod].best}</b></span></div></div></div>
+    <div class="panel chem">
+      <div class="controls">${labHtml()}</div>
+      ${html}
+    </div>`;
+}
+function labHtml(){
+  const opt=v=>[0,1,2,3,4].map(n=>`<option ${n===v?"selected":""}>${n}</option>`).join("");
+  return `<label class="inl">Blender Chem Modules <select data-set="bl">${opt(ch.bl)}</select></label>
+    <label class="inl">Finisher Chem Modules <select data-set="fin">${opt(ch.fin)}</select></label>
+    <label class="inl">Sell at grade <select data-set="grade"><option value="best">Best achievable</option>${GRADES.map((g,i)=>`<option value="${i}" ${String(i)===ch.grade?"selected":""}>${g.n}</option>`).join("")}</select></label>
+    <label class="inl"><input type="checkbox" data-set="contra" ${ch.contra?"checked":""}> Include contraband markup</label>`;
+}
+function doseHtml(){
+  const D=DOSE[ch.prod];
+  if(!D) return "";
+  const v=(ch.dose[ch.prod] ||= Object.fromEntries(D.in.map(x=>[x[0],x[2]])));
+  return `<h3 class="sh">2 · Dose calculator — type in what the Composition Spectrometer shows</h3>
+    <div class="controls" style="margin-bottom:0">${D.in.map(x=>`<label class="inl">${x[1]} <input type="number" min="0" step="0.1" data-dose="${x[0]}" value="${v[x[0]]}"> ml</label>`).join("")}</div>
+    <div class="calc">${D.out(v).map(o=>`<div><div class="k">${o[0]}</div><div class="v">${(Math.round(o[1]*100)/100).toLocaleString("en-US")}${o[2]===""?"":" ml"}</div></div>`).join("")}</div>`;
+}
+function ratiosHtml(){
+  const Q=QUAL[ch.prod];
+  return `<div class="best"><b>Best grade: ${Q.best}.</b> ${Q.need}</div>
+    <div class="tablewrap"><table class="qt"><thead><tr><th>What</th><th>Ratio / target</th><th>Why it matters</th></tr></thead><tbody>
+    ${Q.rows.map(r=>`<tr><td class="nm">${r[0]}</td><td><span class="chip" style="margin:0">${r[1]}</span></td><td class="ing">${r[2]}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function refHtml(){
+  return `
+  <div class="ref" style="grid-column:1/-1"><h3>Is higher quality always better?</h3>
+    <ul>
+      <li><b>Price moves in steps, not smoothly.</b> Only crossing 60, 80, 90 and 99% changes the price. 91% and 98% sell for exactly the same, so effort spent inside a band earns nothing.</li>
+      <li><b>Per millilitre of active ingredient, the higher band always wins</b> (table below), so never cut a batch down a grade on purpose.</li>
+      <li><b>But aim for the bottom of the band you can reach.</b> If a batch tops out at 97% it will never be Lab Pure, so diluting it with a dry filler to just over 90% gives about 7% more units at the same price. Leave a point of margin: a product that tests below its label logs fraud.</li>
+      <li><b>Hardware sets the ceiling, technique only protects it.</b> The Chem Finisher adds 12 / 6 / 3 / 1 / 0% with 0–4 modules: no modules caps you at Near-Pharma, one reaches Pharma, and only all four reach Lab Pure. Modules 2 and 3 alone usually change nothing.</li>
+      <li><b>Exceptions where less is better:</b> Phanta at 75%+ draws toxicity complaints; the cartel quota rewards purity only up to target + 10 points; and every contraband sale adds its price to your case value, so a pricier vial is also more evidence.</li>
+    </ul>
+    <div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Grade</th><th class="n">Band floor</th><th class="n">Price multiplier</th><th class="n">Value per ml of active at the floor</th></tr></thead><tbody>
+    ${GRADES.slice(0,6).map(g=>`<tr><td>${g.n}</td><td class="n">${g.min}%</td><td class="n">× ${(1+g.m).toFixed(2)}</td><td class="n">× ${((1+g.m)/(g.min/100)).toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="note" style="margin-top:6px">Last column = multiplier ÷ floor purity: how much sale value each millilitre of real product earns if the batch sits exactly at the bottom of that band.</div></div>
+  <div class="ref"><h3>Machines and what Chem Modules change</h3><ul>
+    <li><b>Blender</b> — turns caps, beans and pills into liquid. Loss 35% → 20 / 10 / 5 / 0% with 1–4 modules.</li>
+    <li><b>Heating Plate</b> — 99 °C target with no module, 160 °C with one, settable temperature with two. One module is required for Phanta.</li>
+    <li><b>Filter pitcher</b> — Kotton Fabric for large particles, water filter for small ones.</li>
+    <li><b>Evaporator</b> — removes water, alcohol and Lipobond, 300 ml per night, no heat. Takes normal modules; Solvent Recovery returns alcohol.</li>
+    <li><b>Chem Finisher</b> — packages a dry batch. Adds 12% → 6 / 3 / 1 / 0% contamination with 0–4 modules, so Lab Pure needs all four.</li>
+    <li><b>Composition Spectrometer</b> — keep it on the container while you work and stop the moment mush, protein or fat reads 0.</li>
+  </ul></div>
+  <div class="ref"><h3>Purity grades and sale price</h3>
+    <table><thead><tr><th>Grade</th><th>Purity</th><th class="n">Value</th></tr></thead><tbody>
+    ${GRADES.map(g=>`<tr><td>${g.n}</td><td>${g.r}</td><td class="n">${g.m>0?"+":g.m<0?"−":""}${Math.abs(Math.round(g.m*100))}%</td></tr>`).join("")}</tbody></table>
+    <div class="note" style="margin-top:8px">Price = base × (1 + grade) × (1 + contraband + market) × (1 + bargain). Contraband markup: low +35%, medium +70%, high +100%. Market is usually +15% retail.</div></div>
+  <div class="ref" style="grid-column:1/-1"><h3>Temperature ladder</h3>
+    <div class="tablewrap"><table><thead><tr><th class="n">°C</th><th>What happens</th></tr></thead><tbody>
+    <tr><td class="n">26</td><td>Room temperature; every container cools back to this</td></tr>
+    <tr><td class="n">40</td><td>Dream Cap and Nightmare Extract start forming (alcohol 5 : 1 mush, up to 50%)</td></tr>
+    <tr><td class="n">45–55</td><td>Nomore forms, if the container holds at most 10% alcohol</td></tr>
+    <tr><td class="n">50</td><td>Caffeine forms with alcohol (3 : 4 mush, up to 75%). Dream Cap Mush turns into plant matter; Nightmare Extract starts breaking down</td></tr>
+    <tr><td class="n">55</td><td>Lipobond Agent boils off</td></tr>
+    <tr><td class="n">60</td><td>Dream Cap Extract breaks down</td></tr>
+    <tr><td class="n">70</td><td>Microbes start to die (20% per tick)</td></tr>
+    <tr><td class="n">78.4</td><td>Alcohol boils off</td></tr>
+    <tr><td class="n">80</td><td>Caffeine forms with water, only up to 12.5%. Organic waste breaks down, a third into physical contaminant</td></tr>
+    <tr><td class="n">100</td><td>Water boils off; no microbe survives</td></tr>
+    <tr><td class="n">110–130</td><td>Phanta forms (hold 120–129). From 130 it breaks down</td></tr>
+    </tbody></table></div></div>
+  <div class="ref" style="grid-column:1/-1"><h3>Cleaning a batch: what removes what</h3>
+    <div class="tablewrap"><table><thead><tr><th>Unwanted</th><th>Remove with</th><th>Proportion / note</th></tr></thead><tbody>
+    <tr><td>Water, alcohol, Lipobond</td><td>Evaporator</td><td>300 ml per night</td></tr>
+    <tr><td>Plant matter, mush, debris</td><td>Kotton Fabric</td><td>Also works on an already-dry batch</td></tr>
+    <tr><td>Physical contaminant, minerals</td><td>Water filter</td><td>Run Kotton first</td></tr>
+    <tr><td>Protein</td><td>Acid or base</td><td>About 1 : 1; one or the other, never both</td></tr>
+    <tr><td>Fat</td><td>Lipobond Agent</td><td>About 1/8 of the fat; boils off above 55 °C</td></tr>
+    <tr><td>Stabilizing Agent</td><td>Acid or base</td><td>Until it reads 0, then filter the debris</td></tr>
+    <tr><td>Leftover acid or base</td><td>The other one</td><td>1 : 1; worth it above 0.5 ml left over</td></tr>
+    <tr><td>Microbes</td><td>UV filter, acid/base, alcohol or heat</td><td>Acid/base kills 20× its volume; alcohol at 40%+ of volume; all gone at 100 °C</td></tr>
+    <tr><td>Chemical contaminant</td><td>Purification tablet + water</td><td>Down to 0.7% of total volume; wait for chlorine = 0 before evaporating</td></tr>
+    <tr><td>Heavy metal, starch, sugar</td><td>Nothing in the lab</td><td>Scan bottles and discard the ones with heavy metal</td></tr>
+    </tbody></table></div>
+    <div class="note" style="margin-top:8px">Precise dosing: dilute acid or base 1 : 9 in water so each 1 ml pour adds 0.1 ml. Never put a chem batch in the Water Purifier — it turns everything into water.</div></div>`;
+}
+
+loadPrices(); renderPrices(); render(); renderMach(); renderWater(); applyRoute();
+
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.w){
+    const k=t.dataset.w;
+    if(k==="preset"){ if(t.value) wst.purity=+t.value; }
+    else if(k==="target") wst.target=t.value;
+    else wst[k]=Math.max(0,Math.min(k==="purity"?100:1e6,parseFloat(t.value)||0));
+    renderWater(); return;
+  }
+  if(t.id==="chQty") ch.qty=Math.max(1,parseInt(t.value)||1);
+  else if(t.dataset.craft||t.dataset.craftopt){
+    const k=t.dataset.craft||t.dataset.craftopt; craft[k] ||= {on:false,opt:0};
+    if(t.dataset.craft) craft[k].on=t.checked; else craft[k].opt=+t.value;
+    try{ localStorage.setItem("ps-craft", JSON.stringify(craft)); }catch(_){}
+  }
+  else if(t.dataset.set){ const k=t.dataset.set; ch[k] = k==="contra" ? t.checked : k==="grade" ? t.value : +t.value; }
+  else if(t.dataset.step){
+    const i=+t.dataset.step, a=(stepsDone[ch.prod] ||= []);
+    if(t.checked){ if(!a.includes(i)) a.push(i); } else a.splice(a.indexOf(i),1);
+    saveSteps();
+  }
+  else if(t.dataset.dose) ch.dose[ch.prod][t.dataset.dose]=Math.max(0,parseFloat(t.value)||0);
+  else return;
+  render(); renderChem();
+});
+document.addEventListener("click",e=>{
+  if(e.target.id==="craftAll"||e.target.id==="craftNone"){
+    for(const k in CRAFT){ craft[k] ||= {on:false,opt:0}; craft[k].on = e.target.id==="craftAll"; }
+    try{ localStorage.setItem("ps-craft", JSON.stringify(craft)); }catch(_){}
+    render(); renderChem(); return;
+  }
+  const mb=e.target.closest("[data-mach],[data-mod],[data-sp],#machReset,#editPurifier");
+  if(mb){
+    if(mb.dataset.mach) machSel=mb.dataset.mach;
+    else if(mb.id==="editPurifier"){ machSel="purifier"; $("machines").scrollIntoView(); }
+    else {
+      const m=(mods[machSel] ||= {u:{},s:{}});
+      if(mb.id==="machReset") mods[machSel]={u:{},s:{}};
+      else if(mb.dataset.mod){ const id=mb.dataset.mod, d=+mb.dataset.dir; if(d<0 || machStats(machSel).n<MAX_UNIVERSAL) m.u[id]=Math.max(0,(m.u[id]||0)+d); }
+      else { const sp=MACH[machSel].sp.find(x=>x.id===mb.dataset.sp); m.s[sp.id]=Math.max(0,Math.min(sp.max,(m.s[sp.id]||0)+(+mb.dataset.dir))); }
+      saveMods(); render(); renderWater();
+    }
+    renderMach(); return;
+  }
+  if(e.target.id==="stepsReset"){ stepsDone[ch.prod]=[]; saveSteps(); renderChem(); return; }
+  if(e.target.closest("a")) return;
+  const t=e.target.closest("#tabs .tab"); if(t){st.cat=t.dataset.c; render(); return;}
+  const h=e.target.closest("th.s"); if(h){const k=h.dataset.k; if(st.sort===k) st.dir*=-1; else {st.sort=k; st.dir=k==="name"||k==="be"||k==="t"||k==="cost"?1:-1;} render(); return;}
+  if(e.target.id==="reset"){ try{localStorage.removeItem("ps-prices");}catch(_){} loadPrices(); renderPrices(); render(); renderChem(); }
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="q"){st.q=t.value; render();}
+  else if(t.id==="sellMod"){st.sellMod=(parseFloat(t.value)||0)/100; render();}
+  else if(t.id==="buyMod"){st.buyMod=(parseFloat(t.value)||0)/100; render();}
+  else if(t.id==="hideUnpriced"){st.hide=t.checked; render();}
+  else if(t.dataset.p){PRICES[t.dataset.p]=parseFloat(t.value)||0; PRICES.coffeebean=PRICES.s_coffee; savePrices(); render();}
+  if(t.id==="sellMod"||t.id==="buyMod"||t.dataset.p){ renderChem(); renderWater(); }
+});
+</script>
+</body>
+</html>
